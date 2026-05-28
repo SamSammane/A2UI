@@ -14,302 +14,268 @@
  * limitations under the License.
  */
 
-import Ajv from "ajv/dist/2020";
-import addFormats from "ajv-formats";
-import * as fs from "fs";
-import * as path from "path";
-import * as yaml from "js-yaml";
+import Ajv from 'ajv/dist/2020'
+import addFormats from 'ajv-formats'
+import * as fs from 'fs'
+import * as path from 'path'
+import * as yaml from 'js-yaml'
 
-import { GeneratedResult, ValidatedResult, IssueSeverity } from "./types";
-import { logger } from "./logger";
+import { GeneratedResult, ValidatedResult, IssueSeverity } from './types'
+import { logger } from './logger'
 
 export class Validator {
-  private ajv: Ajv;
-  private validateFn: any;
-  private basicFunctions = new Set<string>();
+  private ajv: Ajv
+  private validateFn: any
+  private basicFunctions = new Set<string>()
 
   constructor(
     private schemas: Record<string, any>,
     private outputDir?: string,
   ) {
     // Set strict: false to be lenient with unknown keywords, if any.
-    this.ajv = new Ajv({ allErrors: true, strict: false });
-    addFormats(this.ajv);
+    this.ajv = new Ajv({ allErrors: true, strict: false })
+    addFormats(this.ajv)
     for (const [name, schema] of Object.entries(schemas)) {
-      this.ajv.addSchema(schema, name);
+      this.ajv.addSchema(schema, name)
     }
-    this.validateFn = this.ajv.getSchema(
-      "https://a2ui.org/specification/v0_10/server_to_client.json",
-    );
+    this.validateFn = this.ajv.getSchema('https://a2ui.org/specification/v0_10/server_to_client.json')
 
     // Populate basic functions from the catalog schema
     // schemas are keyed by filename in index.ts
-    const catalogSchema = schemas["basic_catalog.json"];
-    if (
-      catalogSchema &&
-      typeof catalogSchema.functions === "object" &&
-      catalogSchema.functions !== null
-    ) {
+    const catalogSchema = schemas['basic_catalog.json']
+    if (catalogSchema && typeof catalogSchema.functions === 'object' && catalogSchema.functions !== null) {
       for (const funcName of Object.keys(catalogSchema.functions)) {
-        this.basicFunctions.add(funcName);
+        this.basicFunctions.add(funcName)
       }
     }
 
     if (this.basicFunctions.size === 0) {
-      logger.warn(
-        "No basic functions loaded from schema 'basic_catalog.json'. Function validation will fail open.",
-      );
+      logger.warn("No basic functions loaded from schema 'basic_catalog.json'. Function validation will fail open.")
     }
   }
 
   async run(results: GeneratedResult[]): Promise<ValidatedResult[]> {
-    logger.info(
-      `Starting Phase 2: Schema Validation (${results.length} items)`,
-    );
-    const validatedResults: ValidatedResult[] = [];
-    let passedCount = 0;
-    let failedCount = 0;
+    logger.info(`Starting Phase 2: Schema Validation (${results.length} items)`)
+    const validatedResults: ValidatedResult[] = []
+    let passedCount = 0
+    let failedCount = 0
 
     // Run schema validation sequentially (pure CPU bound).
 
     for (const result of results) {
       if (result.error || !result.components) {
-        validatedResults.push({ ...result, validationErrors: [] }); // Already failed generation
-        continue;
+        validatedResults.push({ ...result, validationErrors: [] }) // Already failed generation
+        continue
       }
 
-      const errors: string[] = [];
-      const components = result.components;
+      const errors: string[] = []
+      const components = result.components
 
       // AJV Validation
       if (this.ajv) {
         for (const message of components) {
           // Smart validation: check which key is present and validate against that specific definition
           // to avoid noisy "oneOf" errors.
-          let validated = false;
-          const schemaUri =
-            "https://a2ui.org/specification/v0_10/server_to_client.json";
+          let validated = false
+          const schemaUri = 'https://a2ui.org/specification/v0_10/server_to_client.json'
 
           if (message.createSurface) {
-            validated = this.ajv.validate(
-              `${schemaUri}#/$defs/CreateSurfaceMessage`,
-              message,
-            );
+            validated = this.ajv.validate(`${schemaUri}#/$defs/CreateSurfaceMessage`, message)
           } else if (message.updateComponents) {
-            validated = this.ajv.validate(
-              `${schemaUri}#/$defs/UpdateComponentsMessage`,
-              message,
-            );
+            validated = this.ajv.validate(`${schemaUri}#/$defs/UpdateComponentsMessage`, message)
           } else if (message.updateDataModel) {
-            validated = this.ajv.validate(
-              `${schemaUri}#/$defs/UpdateDataModelMessage`,
-              message,
-            );
+            validated = this.ajv.validate(`${schemaUri}#/$defs/UpdateDataModelMessage`, message)
           } else if (message.deleteSurface) {
-            validated = this.ajv.validate(
-              `${schemaUri}#/$defs/DeleteSurfaceMessage`,
-              message,
-            );
+            validated = this.ajv.validate(`${schemaUri}#/$defs/DeleteSurfaceMessage`, message)
           } else {
             // Fallback to top-level validation if no known key matches (or if it's empty/invalid structure)
-            validated = this.validateFn(message);
+            validated = this.validateFn(message)
           }
 
           if (!validated) {
-            const originalErrors = [...(this.ajv.errors || [])];
+            const originalErrors = [...(this.ajv.errors || [])]
 
             // Map out every component generated in the message to perform targeted validation
             // and eliminate `oneOf` noise entirely.
-            const pathToObject = new Map<string, any>();
-            const visited = new Set<any>();
+            const pathToObject = new Map<string, any>()
+            const visited = new Set<any>()
             const traverse = (obj: any, currentPath: string = '') => {
               if (typeof obj !== 'object' || obj === null || visited.has(obj)) {
-                return;
+                return
               }
-              visited.add(obj);
+              visited.add(obj)
 
               if (Array.isArray(obj)) {
-                obj.forEach((item, index) => traverse(item, `${currentPath}/${index}`));
+                obj.forEach((item, index) => traverse(item, `${currentPath}/${index}`))
               } else if (typeof obj === 'object' && obj !== null) {
                 if (typeof obj.component === 'string') {
-                  pathToObject.set(currentPath, obj);
+                  pathToObject.set(currentPath, obj)
                 }
                 for (const [key, value] of Object.entries(obj)) {
-                  traverse(value, `${currentPath}/${key}`);
+                  traverse(value, `${currentPath}/${key}`)
                 }
               }
-            };
-            traverse(message);
+            }
+            traverse(message)
 
-            const targetedErrors: any[] = [];
-            const handledPaths = new Set<string>();
+            const targetedErrors: any[] = []
+            const handledPaths = new Set<string>()
 
             // Perform targeted validation for every identified component
             for (const [path, obj] of pathToObject.entries()) {
-              const componentName = obj.component;
-              let isValid = false;
+              const componentName = obj.component
+              let isValid = false
 
               try {
-                isValid = this.ajv.validate(`basic_catalog.json#/components/${componentName}`, obj);
+                isValid = this.ajv.validate(`basic_catalog.json#/components/${componentName}`, obj)
               } catch (e) {
                 // If the schema isn't found, it's a hallucinated component.
                 targetedErrors.push({
                   instancePath: path,
                   message: `Unknown or hallucinated component type '${componentName}'`,
-                  params: { component: componentName }
-                });
-                isValid = true; // prevents further noise collection, we already handled it
+                  params: { component: componentName },
+                })
+                isValid = true // prevents further noise collection, we already handled it
               }
 
               if (!isValid && this.ajv.errors) {
-                this.ajv.errors.forEach(err => {
+                this.ajv.errors.forEach((err) => {
                   // Prepend the base path so the error correctly identifies where in the message it occurred
                   targetedErrors.push({
                     ...err,
-                    instancePath: `${path}${err.instancePath}`
-                  });
-                });
+                    instancePath: `${path}${err.instancePath}`,
+                  })
+                })
               }
-              handledPaths.add(path);
+              handledPaths.add(path)
             }
 
             // Filter the original errors to only keep structural errors that are OUTSIDE the
             // bounds of the components we already handled manually.
-            const filteredOriginalErrors = originalErrors.filter(err => {
-              if (err.keyword === 'oneOf' || err.keyword === 'anyOf') return false; // Always drop these at the top level
+            const filteredOriginalErrors = originalErrors.filter((err) => {
+              if (err.keyword === 'oneOf' || err.keyword === 'anyOf') return false // Always drop these at the top level
 
               // If this error happened inside a path we already handled, drop it
               for (const handledPath of handledPaths) {
                 if (err.instancePath === handledPath || err.instancePath.startsWith(`${handledPath}/`)) {
-                  return false;
+                  return false
                 }
               }
-              return true;
-            });
+              return true
+            })
 
             // Combine and format the errors
-            const deduplicatedFinalErrors = [...filteredOriginalErrors, ...targetedErrors];
+            const deduplicatedFinalErrors = [...filteredOriginalErrors, ...targetedErrors]
 
             errors.push(
               ...deduplicatedFinalErrors.map((err: any) => {
                 // Determine the component name for the current instance path
-                let componentNameStr = '';
-                const pathParts = err.instancePath.split('/');
-                let currentPath = err.instancePath;
+                let componentNameStr = ''
+                const pathParts = err.instancePath.split('/')
+                let currentPath = err.instancePath
                 while (pathParts.length > 0) {
-                  const obj = pathToObject.get(currentPath);
+                  const obj = pathToObject.get(currentPath)
                   if (obj && obj.component) {
-                    componentNameStr = ` (${obj.component})`;
-                    break;
+                    componentNameStr = ` (${obj.component})`
+                    break
                   }
-                  pathParts.pop();
-                  currentPath = pathParts.join('/');
+                  pathParts.pop()
+                  currentPath = pathParts.join('/')
                 }
 
-                let msg = `${err.instancePath}${componentNameStr} ${err.message}`;
+                let msg = `${err.instancePath}${componentNameStr} ${err.message}`
                 if (err.params && Object.keys(err.params).length > 0) {
-                  msg += " (\n";
+                  msg += ' (\n'
                   for (const [key, value] of Object.entries(err.params)) {
-                    const formattedValue = typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
-                    msg += `    ${key}: ${formattedValue}\n`;
+                    const formattedValue =
+                      typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)
+                    msg += `    ${key}: ${formattedValue}\n`
                   }
-                  msg += "  )";
+                  msg += '  )'
                 }
-                return msg;
-              })
-            );
+                return msg
+              }),
+            )
           }
         }
       }
 
       // Custom Validation (Referential Integrity, etc.)
-      this.validateCustom(components, errors);
+      this.validateCustom(components, errors)
 
       if (errors.length > 0) {
-        failedCount++;
+        failedCount++
         if (this.outputDir) {
-          this.saveFailure(result, errors);
+          this.saveFailure(result, errors)
         }
       } else {
-        passedCount++;
+        passedCount++
       }
 
       validatedResults.push({
         ...result,
         validationErrors: errors,
-      });
+      })
     }
 
-    logger.info(
-      `Phase 2: Validation Complete. Passed: ${passedCount}, Failed: ${failedCount}`,
-    );
-    return validatedResults;
+    logger.info(`Phase 2: Validation Complete. Passed: ${passedCount}, Failed: ${failedCount}`)
+    return validatedResults
   }
 
   private saveFailure(result: GeneratedResult, errors: string[]) {
-    if (!this.outputDir) return;
-    const modelDir = path.join(
-      this.outputDir,
-      `output-${result.modelName.replace(/[\/:]/g, "_")}`,
-    );
-    const detailsDir = path.join(modelDir, "details");
+    if (!this.outputDir) return
+    const modelDir = path.join(this.outputDir, `output-${result.modelName.replace(/[\/:]/g, '_')}`)
+    const detailsDir = path.join(modelDir, 'details')
     const failureData = {
       pass: false,
-      reason: "Schema validation failure",
+      reason: 'Schema validation failure',
       issues: errors.map((e) => ({
         issue: e,
-        severity: "criticalSchema" as IssueSeverity,
+        severity: 'criticalSchema' as IssueSeverity,
       })),
-      overallSeverity: "criticalSchema" as IssueSeverity,
-    };
+      overallSeverity: 'criticalSchema' as IssueSeverity,
+    }
 
     fs.writeFileSync(
-      path.join(
-        detailsDir,
-        `${result.prompt.name}.${result.runNumber}.failed.yaml`,
-      ),
+      path.join(detailsDir, `${result.prompt.name}.${result.runNumber}.failed.yaml`),
       yaml.dump(failureData),
-    );
+    )
   }
 
   private validateCustom(messages: any[], errors: string[]) {
-    let hasUpdateComponents = false;
-    let hasRootComponent = false;
-    const createdSurfaces = new Set<string>();
+    let hasUpdateComponents = false
+    let hasRootComponent = false
+    const createdSurfaces = new Set<string>()
 
     for (const message of messages) {
       if (message.updateComponents) {
-        hasUpdateComponents = true;
-        const surfaceId = message.updateComponents.surfaceId;
+        hasUpdateComponents = true
+        const surfaceId = message.updateComponents.surfaceId
         if (surfaceId && !createdSurfaces.has(surfaceId)) {
-          errors.push(
-            `updateComponents message received for surface '${surfaceId}' before createSurface message.`,
-          );
+          errors.push(`updateComponents message received for surface '${surfaceId}' before createSurface message.`)
         }
 
-        this.validateUpdateComponents(message.updateComponents, errors);
+        this.validateUpdateComponents(message.updateComponents, errors)
 
         // Check for root component in this message
         if (message.updateComponents.components) {
           for (const comp of message.updateComponents.components) {
-            if (comp.id === "root") {
-              hasRootComponent = true;
+            if (comp.id === 'root') {
+              hasRootComponent = true
             }
           }
         }
       } else if (message.createSurface) {
-        this.validateCreateSurface(message.createSurface, errors);
+        this.validateCreateSurface(message.createSurface, errors)
         if (message.createSurface.surfaceId) {
-          createdSurfaces.add(message.createSurface.surfaceId);
+          createdSurfaces.add(message.createSurface.surfaceId)
         }
       } else if (message.updateDataModel) {
-        this.validateUpdateDataModel(message.updateDataModel, errors);
+        this.validateUpdateDataModel(message.updateDataModel, errors)
       } else if (message.deleteSurface) {
-        this.validateDeleteSurface(message.deleteSurface, errors);
+        this.validateDeleteSurface(message.deleteSurface, errors)
       } else {
-        errors.push(
-          `Unknown message type in output: ${JSON.stringify(message)}`,
-        );
+        errors.push(`Unknown message type in output: ${JSON.stringify(message)}`)
       }
     }
 
@@ -317,33 +283,33 @@ export class Validator {
     if (hasUpdateComponents && !hasRootComponent) {
       errors.push(
         "Missing root component: At least one 'updateComponents' message must contain a component with id: 'root'.",
-      );
+      )
     }
 
-    this.validateFunctionCalls(messages, errors);
+    this.validateFunctionCalls(messages, errors)
   }
 
   private validateFunctionCalls(root: any, errors: string[]) {
-    if (!root || typeof root !== "object") return;
+    if (!root || typeof root !== 'object') return
 
     if (Array.isArray(root)) {
       for (const item of root) {
-        this.validateFunctionCalls(item, errors);
+        this.validateFunctionCalls(item, errors)
       }
-      return;
+      return
     }
 
     // Check if it's a FunctionCall
     if (
       root.call &&
-      typeof root.call === "string" &&
+      typeof root.call === 'string' &&
       (Object.keys(root).length === 2 || Object.keys(root).length === 3)
     ) {
-      const functionName = root.call;
+      const functionName = root.call
 
       if (this.basicFunctions.has(functionName)) {
         // Dummy validation: Always succeed for basic functions.
-        return;
+        return
       }
 
       // Unknown functions are ignored here; strict schema validation should handle them if necessary.
@@ -351,81 +317,77 @@ export class Validator {
 
     // Recurse into properties
     for (const key in root) {
-      this.validateFunctionCalls(root[key], errors);
+      this.validateFunctionCalls(root[key], errors)
     }
   }
 
   // ... Copied helper functions ...
   private validateCreateSurface(data: any, errors: string[]) {
     if (data.surfaceId === undefined) {
-      errors.push("createSurface must have a 'surfaceId' property.");
+      errors.push("createSurface must have a 'surfaceId' property.")
     }
     if (data.catalogId === undefined) {
-      errors.push("createSurface must have a 'catalogId' property.");
+      errors.push("createSurface must have a 'catalogId' property.")
     }
-    const allowed = ["surfaceId", "catalogId"];
+    const allowed = ['surfaceId', 'catalogId']
     for (const key in data) {
       if (!allowed.includes(key)) {
-        errors.push(`createSurface has unexpected property: ${key}`);
+        errors.push(`createSurface has unexpected property: ${key}`)
       }
     }
   }
 
   private validateDeleteSurface(data: any, errors: string[]) {
     if (data.surfaceId === undefined) {
-      errors.push("DeleteSurface must have a 'surfaceId' property.");
+      errors.push("DeleteSurface must have a 'surfaceId' property.")
     }
-    const allowed = ["surfaceId"];
+    const allowed = ['surfaceId']
     for (const key in data) {
       if (!allowed.includes(key)) {
-        errors.push(`DeleteSurface has unexpected property: ${key}`);
+        errors.push(`DeleteSurface has unexpected property: ${key}`)
       }
     }
   }
 
   private validateUpdateComponents(data: any, errors: string[]) {
     if (data.surfaceId === undefined) {
-      errors.push("UpdateComponents must have a 'surfaceId' property.");
+      errors.push("UpdateComponents must have a 'surfaceId' property.")
     }
     if (!data.components || !Array.isArray(data.components)) {
-      errors.push("UpdateComponents must have a 'components' array.");
-      return;
+      errors.push("UpdateComponents must have a 'components' array.")
+      return
     }
 
-    const componentIds = new Set<string>();
+    const componentIds = new Set<string>()
     for (const c of data.components) {
-      const id = c.id;
+      const id = c.id
       if (id) {
         if (componentIds.has(id)) {
-          errors.push(`Duplicate component ID found: ${id}`);
+          errors.push(`Duplicate component ID found: ${id}`)
         }
-        componentIds.add(id);
+        componentIds.add(id)
       }
 
       // Smart Component Validation
       if (this.ajv && c.component) {
-        const componentType = c.component;
-        const schemaUri =
-          "https://a2ui.org/specification/v0_10/basic_catalog.json";
+        const componentType = c.component
+        const schemaUri = 'https://a2ui.org/specification/v0_10/basic_catalog.json'
 
-        const defRef = `${schemaUri}#/components/${componentType}`;
+        const defRef = `${schemaUri}#/components/${componentType}`
 
-        const valid = this.ajv.validate(defRef, c);
+        const valid = this.ajv.validate(defRef, c)
         if (!valid) {
           errors.push(
             ...(this.ajv.errors || []).map(
-              (err: any) =>
-                `${err.instancePath} ${err.message} (in component '${
-                  c.id || "unknown"
-                }')`,
+              (err: any) => `${err.instancePath} ${err.message} (in component '${c.id || 'unknown'}')`,
             ),
-          );
+          )
         }
       }
     }
 
     for (const component of data.components) {
-      this.validateComponent(component, componentIds, errors);
+      this.validateComponent(component, componentIds, errors)
     }
   }
 
@@ -437,21 +399,17 @@ export class Validator {
     // If path is missing and value is missing, it deletes the entire root (valid but rare).
   }
 
-  private validateComponent(
-    component: any,
-    allIds: Set<string>,
-    errors: string[],
-  ) {
-    const id = component.id;
+  private validateComponent(component: any, allIds: Set<string>, errors: string[]) {
+    const id = component.id
     if (!id) {
-      errors.push(`Component is missing an 'id'.`);
-      return;
+      errors.push(`Component is missing an 'id'.`)
+      return
     }
 
-    const componentType = component.component;
-    if (!componentType || typeof componentType !== "string") {
-      errors.push(`Component '${id}' is missing 'component' property.`);
-      return;
+    const componentType = component.component
+    if (!componentType || typeof componentType !== 'string') {
+      errors.push(`Component '${id}' is missing 'component' property.`)
+      return
     }
 
     // Basic required checks that might be missed by AJV if it's lenient or if we want specific messages
@@ -460,46 +418,41 @@ export class Validator {
     const checkRefs = (ids: (string | undefined)[]) => {
       for (const id of ids) {
         if (id && !allIds.has(id)) {
-          errors.push(
-            `Component ${JSON.stringify(id)} references non-existent component ID.`,
-          );
+          errors.push(`Component ${JSON.stringify(id)} references non-existent component ID.`)
         }
       }
-    };
+    }
 
     switch (componentType) {
-      case "Row":
-      case "Column":
-      case "List":
+      case 'Row':
+      case 'Column':
+      case 'List':
         if (component.children) {
           if (Array.isArray(component.children)) {
-            checkRefs(component.children);
-          } else if (
-            typeof component.children === "object" &&
-            component.children !== null
-          ) {
+            checkRefs(component.children)
+          } else if (typeof component.children === 'object' && component.children !== null) {
             if (component.children.componentId) {
-              checkRefs([component.children.componentId]);
+              checkRefs([component.children.componentId])
             }
           }
         }
-        break;
-      case "Card":
-        checkRefs([component.child]);
-        break;
-      case "Tabs":
+        break
+      case 'Card':
+        checkRefs([component.child])
+        break
+      case 'Tabs':
         if (component.tabs && Array.isArray(component.tabs)) {
           component.tabs.forEach((tab: any) => {
-            checkRefs([tab.child]);
-          });
+            checkRefs([tab.child])
+          })
         }
-        break;
-      case "Modal":
-        checkRefs([component.trigger, component.content]);
-        break;
-      case "Button":
-        checkRefs([component.child]);
-        break;
+        break
+      case 'Modal':
+        checkRefs([component.trigger, component.content])
+        break
+      case 'Button':
+        checkRefs([component.child])
+        break
     }
   }
 }

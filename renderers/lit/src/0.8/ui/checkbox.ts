@@ -14,23 +14,23 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import * as Primitives from "@a2ui/web_core/types/primitives";
-import { A2uiMessageProcessor } from "@a2ui/web_core/data/model-processor";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
-import { extractStringValue } from "./utils/utils.js";
+import { html, css, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import * as Primitives from '@a2ui/web_core/types/primitives'
+import { A2uiMessageProcessor } from '@a2ui/web_core/data/model-processor'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
+import { extractStringValue } from './utils/utils.js'
 
-@customElement("a2ui-checkbox")
+@customElement('a2ui-checkbox')
 export class Checkbox extends Root {
   @property()
-  accessor value: Primitives.BooleanValue | null = null;
+  accessor value: Primitives.BooleanValue | null = null
 
   @property()
-  accessor label: Primitives.StringValue | null = null;
+  accessor label: Primitives.StringValue | null = null
 
   static styles = [
     structuralStyles,
@@ -56,90 +56,83 @@ export class Checkbox extends Root {
         margin-bottom: 4px;
       }
     `,
-  ];
+  ]
 
   #setBoundValue(value: boolean) {
     if (!this.value || !this.processor) {
-      return;
+      return
     }
 
-    if (!("path" in this.value)) {
-      return;
+    if (!('path' in this.value)) {
+      return
     }
 
     if (!this.value.path) {
-      return;
+      return
     }
 
     this.processor.setData(
       this.component,
       this.value.path,
       value,
-      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-    );
+      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+    )
   }
 
   #renderField(value: boolean | number) {
     return html` <section
       class=${classMap(this.theme.components.CheckBox.container)}
-      style=${this.theme.additionalStyles?.CheckBox
-        ? styleMap(this.theme.additionalStyles?.CheckBox)
-        : nothing}
+      style=${this.theme.additionalStyles?.CheckBox ? styleMap(this.theme.additionalStyles?.CheckBox) : nothing}
     >
       <input
         class=${classMap(this.theme.components.CheckBox.element)}
         autocomplete="off"
         @input=${(evt: Event) => {
           if (!(evt.target instanceof HTMLInputElement)) {
-            return;
+            return
           }
 
-          this.#setBoundValue(evt.target.checked);
+          this.#setBoundValue(evt.target.checked)
         }}
         id="data"
         type="checkbox"
         .checked=${value}
       />
       <label class=${classMap(this.theme.components.CheckBox.label)} for="data"
-        >${extractStringValue(
-          this.label,
-          this.component,
-          this.processor,
-          this.surfaceId
-        )}</label
+        >${extractStringValue(this.label, this.component, this.processor, this.surfaceId)}</label
       >
-    </section>`;
+    </section>`
   }
 
   render() {
-    if (this.value && typeof this.value === "object") {
-      if ("literalBoolean" in this.value && this.value.literalBoolean) {
-        return this.#renderField(this.value.literalBoolean);
-      } else if ("literal" in this.value && this.value.literal !== undefined) {
-        return this.#renderField(this.value.literal);
-      } else if (this.value && "path" in this.value && this.value.path) {
+    if (this.value && typeof this.value === 'object') {
+      if ('literalBoolean' in this.value && this.value.literalBoolean) {
+        return this.#renderField(this.value.literalBoolean)
+      } else if ('literal' in this.value && this.value.literal !== undefined) {
+        return this.#renderField(this.value.literal)
+      } else if (this.value && 'path' in this.value && this.value.path) {
         if (!this.processor || !this.component) {
-          return html`(no model)`;
+          return html`(no model)`
         }
 
         const textValue = this.processor.getData(
           this.component,
           this.value.path,
-          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-        );
+          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+        )
 
         if (textValue === null) {
-          return html`Invalid label`;
+          return html`Invalid label`
         }
 
-        if (typeof textValue !== "boolean") {
-          return html`Invalid label`;
+        if (typeof textValue !== 'boolean') {
+          return html`Invalid label`
         }
 
-        return this.#renderField(textValue);
+        return this.#renderField(textValue)
       }
     }
 
-    return nothing;
+    return nothing
   }
 }

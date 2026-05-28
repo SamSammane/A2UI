@@ -18,4 +18,4 @@ export {
   createRestaurantListMessages,
   createBookingFormMessages,
   createConfirmationMessages,
-} from './restaurantMessages';
+} from './restaurantMessages'

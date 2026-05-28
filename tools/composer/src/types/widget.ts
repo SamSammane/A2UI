@@ -14,20 +14,20 @@
  * limitations under the License.
  */
 
-import type { ComponentInstance } from "@copilotkit/a2ui-renderer";
+import type { ComponentInstance } from '@copilotkit/a2ui-renderer'
 
 export interface DataState {
-  name: string;
-  data: Record<string, unknown>;
+  name: string
+  data: Record<string, unknown>
 }
 
 export interface Widget {
-  id: string;
-  name: string;
-  description?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  root: string;
-  components: ComponentInstance[];
-  dataStates: DataState[];
+  id: string
+  name: string
+  description?: string
+  createdAt: Date
+  updatedAt: Date
+  root: string
+  components: ComponentInstance[]
+  dataStates: DataState[]
 }

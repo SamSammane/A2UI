@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const ACCOUNT_BALANCE_WIDGET: Widget = {
   id: 'gallery-account-balance',
@@ -146,6 +146,6 @@ export const ACCOUNT_BALANCE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const ACCOUNT_BALANCE_GALLERY = { widget: ACCOUNT_BALANCE_WIDGET, height: 240 };
+export const ACCOUNT_BALANCE_GALLERY = { widget: ACCOUNT_BALANCE_WIDGET, height: 240 }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const SPORTS_PLAYER_WIDGET: Widget = {
   id: 'gallery-sports-player',
@@ -209,6 +209,6 @@ export const SPORTS_PLAYER_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const SPORTS_PLAYER_GALLERY = { widget: SPORTS_PLAYER_WIDGET, height: 360 };
+export const SPORTS_PLAYER_GALLERY = { widget: SPORTS_PLAYER_WIDGET, height: 360 }

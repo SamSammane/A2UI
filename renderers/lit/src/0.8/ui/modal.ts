@@ -14,15 +14,15 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
-import { ref } from "lit/directives/ref.js";
+import { html, css, nothing } from 'lit'
+import { customElement, query, state } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
+import { ref } from 'lit/directives/ref.js'
 
-@customElement("a2ui-modal")
+@customElement('a2ui-modal')
 export class Modal extends Root {
   static styles = [
     structuralStyles,
@@ -55,77 +55,75 @@ export class Modal extends Root {
         }
       }
     `,
-  ];
+  ]
 
   @state()
-  accessor #showModal = false;
+  accessor #showModal = false
 
-  @query("dialog")
-  accessor #modalRef: HTMLDialogElement | null = null;
+  @query('dialog')
+  accessor #modalRef: HTMLDialogElement | null = null
 
   #closeModal() {
     if (!this.#modalRef) {
-      return;
+      return
     }
 
     if (this.#modalRef.open) {
-      this.#modalRef.close();
+      this.#modalRef.close()
     }
 
-    this.#showModal = false;
+    this.#showModal = false
   }
 
   render() {
     if (!this.#showModal) {
       return html`<section
         @click=${() => {
-          this.#showModal = true;
+          this.#showModal = true
         }}
       >
         <slot name="entry"></slot>
-      </section>`;
+      </section>`
     }
 
     return html`<dialog
       class=${classMap(this.theme.components.Modal.backdrop)}
       @click=${(evt: Event) => {
         // Only clicks on the background close the dialog.
-        const [top] = evt.composedPath();
+        const [top] = evt.composedPath()
         if (!(top instanceof HTMLDialogElement)) {
-          return;
+          return
         }
 
-        this.#closeModal();
+        this.#closeModal()
       }}
       ${ref((el?: Element) => {
         const showModalIfNeeded = () => {
-          const validElement = el && el instanceof HTMLDialogElement;
+          const validElement = el && el instanceof HTMLDialogElement
           if (!validElement || el.open) {
-            return;
+            return
           }
 
-          el.showModal();
-        };
-        requestAnimationFrame(showModalIfNeeded);
+          el.showModal()
+        }
+        requestAnimationFrame(showModalIfNeeded)
       })}
     >
       <section
         class=${classMap(this.theme.components.Modal.element)}
-        style=${this.theme.additionalStyles?.Modal
-        ? styleMap(this.theme.additionalStyles?.Modal)
-        : nothing}
+        style=${this.theme.additionalStyles?.Modal ? styleMap(this.theme.additionalStyles?.Modal) : nothing}
       >
         <div id="controls">
           <button
             @click=${() => {
-        this.#closeModal();
-      }}
+              this.#closeModal()
+            }}
           >
             <span class="g-icon">close</span>
           </button>
         </div>
         <slot></slot>
       </section>
-    </dialog>`;
+    </dialog>`
   }
 }

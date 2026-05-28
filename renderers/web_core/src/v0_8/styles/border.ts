@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { grid } from "./shared.js";
+import { grid } from './shared.js'
 
 export const border = `
   ${new Array(25)
@@ -28,9 +28,9 @@ export const border = `
         .border-brw-${idx} { border-right-width: ${idx}px; }
 
         .border-ow-${idx} { outline-width: ${idx}px; }
-        .border-br-${idx} { border-radius: ${idx * grid}px; overflow: hidden;}`;
+        .border-br-${idx} { border-radius: ${idx * grid}px; overflow: hidden;}`
     })
-    .join("\n")}
+    .join('\n')}
 
   .border-br-50pc {
     border-radius: 50%;
@@ -39,4 +39,4 @@ export const border = `
   .border-bs-s {
     border-style: solid;
   }
-`;
+`

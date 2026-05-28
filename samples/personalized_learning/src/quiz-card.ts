@@ -21,36 +21,36 @@
  * This is a custom component for the personalized learning demo.
  */
 
-import { html, css, nothing, LitElement } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { classMap } from "lit/directives/class-map.js";
-import type { StringValue } from "./types.js";
+import { html, css, nothing, LitElement } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { classMap } from 'lit/directives/class-map.js'
+import type { StringValue } from './types.js'
 
 interface QuizOption {
-  label: StringValue;
-  value: string;
-  isCorrect: boolean;
+  label: StringValue
+  value: string
+  isCorrect: boolean
 }
 
-@customElement("a2ui-quizcard")
+@customElement('a2ui-quizcard')
 export class QuizCard extends LitElement {
   @property({ attribute: false })
-  question: StringValue | null = null;
+  question: StringValue | null = null
 
   @property({ attribute: false })
-  options: QuizOption[] = [];
+  options: QuizOption[] = []
 
   @property({ attribute: false })
-  explanation: StringValue | null = null;
+  explanation: StringValue | null = null
 
   @property({ attribute: false })
-  category: StringValue | null = null;
+  category: StringValue | null = null
 
   @state()
-  private selectedValue: string | null = null;
+  private selectedValue: string | null = null
 
   @state()
-  private submitted = false;
+  private submitted = false
 
   static styles = css`
     * {
@@ -86,7 +86,7 @@ export class QuizCard extends LitElement {
     }
 
     .category::before {
-      content: "";
+      content: '';
       width: 8px;
       height: 8px;
       background: #6366f1;
@@ -237,58 +237,56 @@ export class QuizCard extends LitElement {
     .result-icon {
       font-size: 14px;
     }
-  `;
+  `
 
   private resolveStringValue(value: StringValue | null): string {
-    if (!value) return "";
+    if (!value) return ''
 
-    if (typeof value === "object") {
-      if ("literalString" in value && value.literalString !== undefined && value.literalString !== null) {
-        return value.literalString as string;
-      } else if ("literal" in value && value.literal !== undefined && value.literal !== null) {
-        return String(value.literal);
+    if (typeof value === 'object') {
+      if ('literalString' in value && value.literalString !== undefined && value.literalString !== null) {
+        return value.literalString as string
+      } else if ('literal' in value && value.literal !== undefined && value.literal !== null) {
+        return String(value.literal)
       }
     }
 
-    return "";
+    return ''
   }
 
   private handleOptionClick(value: string) {
-    if (this.submitted) return;
-    this.selectedValue = value;
+    if (this.submitted) return
+    this.selectedValue = value
   }
 
   private handleSubmit() {
-    if (!this.selectedValue) return;
-    this.submitted = true;
+    if (!this.selectedValue) return
+    this.submitted = true
   }
 
   private isCorrectAnswer(): boolean {
-    if (!this.selectedValue) return false;
-    const selected = this.options.find(o => o.value === this.selectedValue);
-    return selected?.isCorrect ?? false;
+    if (!this.selectedValue) return false
+    const selected = this.options.find((o) => o.value === this.selectedValue)
+    return selected?.isCorrect ?? false
   }
 
   render() {
-    const questionText = this.resolveStringValue(this.question);
-    const categoryText = this.resolveStringValue(this.category);
-    const explanationText = this.resolveStringValue(this.explanation);
-    const isCorrect = this.isCorrectAnswer();
+    const questionText = this.resolveStringValue(this.question)
+    const categoryText = this.resolveStringValue(this.category)
+    const explanationText = this.resolveStringValue(this.explanation)
+    const isCorrect = this.isCorrectAnswer()
 
     return html`
       <div class="quiz-card">
-        ${categoryText
-          ? html`<div class="category">${categoryText}</div>`
-          : nothing}
+        ${categoryText ? html`<div class="category">${categoryText}</div>` : nothing}
 
         <div class="question">${questionText}</div>
 
         <div class="options">
           ${this.options.map((option, index) => {
-            const label = this.resolveStringValue(option.label);
-            const isSelected = this.selectedValue === option.value;
-            const showCorrect = this.submitted && option.isCorrect;
-            const showIncorrect = this.submitted && isSelected && !option.isCorrect;
+            const label = this.resolveStringValue(option.label)
+            const isSelected = this.selectedValue === option.value
+            const showCorrect = this.submitted && option.isCorrect
+            const showIncorrect = this.submitted && isSelected && !option.isCorrect
 
             return html`
               <div
@@ -298,7 +296,7 @@ export class QuizCard extends LitElement {
                   disabled: this.submitted,
                   correct: showCorrect && isSelected,
                   incorrect: showIncorrect,
-                  "correct-answer": showCorrect && !isSelected,
+                  'correct-answer': showCorrect && !isSelected,
                 })}
                 @click=${() => this.handleOptionClick(option.value)}
               >
@@ -313,36 +311,32 @@ export class QuizCard extends LitElement {
                 </div>
                 <div class="option-label">${label}</div>
               </div>
-            `;
+            `
           })}
         </div>
 
         ${!this.submitted
           ? html`
-              <button
-                class="submit-btn"
-                ?disabled=${!this.selectedValue}
-                @click=${this.handleSubmit}
-              >
+              <button class="submit-btn" ?disabled=${!this.selectedValue} @click=${this.handleSubmit}>
                 Check Answer
               </button>
             `
           : html`
               <div class=${classMap({ explanation: true, incorrect: !isCorrect })}>
                 <div class="explanation-header">
-                  <span class="icon">${isCorrect ? "✓" : "✗"}</span>
-                  ${isCorrect ? "Correct!" : "Not quite..."}
+                  <span class="icon">${isCorrect ? '✓' : '✗'}</span>
+                  ${isCorrect ? 'Correct!' : 'Not quite...'}
                 </div>
                 <div class="explanation-text">${explanationText}</div>
               </div>
             `}
       </div>
-    `;
+    `
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "a2ui-quizcard": QuizCard;
+    'a2ui-quizcard': QuizCard
   }
 }

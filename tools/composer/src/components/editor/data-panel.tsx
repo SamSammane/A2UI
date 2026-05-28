@@ -14,23 +14,23 @@
  * limitations under the License.
  */
 
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { Plus, X } from 'lucide-react';
-import Editor from '@monaco-editor/react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import type { DataState } from '@/types/widget';
+import { useState, useEffect } from 'react'
+import { Plus, X } from 'lucide-react'
+import Editor from '@monaco-editor/react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import type { DataState } from '@/types/widget'
 
 interface DataPanelProps {
-  dataStates: DataState[];
-  activeIndex: number;
-  onActiveIndexChange: (index: number) => void;
-  onAddState: () => void;
-  onUpdateState: (index: number, data: Record<string, unknown>) => void;
-  onRenameState: (index: number, name: string) => void;
-  onDeleteState: (index: number) => void;
+  dataStates: DataState[]
+  activeIndex: number
+  onActiveIndexChange: (index: number) => void
+  onAddState: () => void
+  onUpdateState: (index: number, data: Record<string, unknown>) => void
+  onRenameState: (index: number, name: string) => void
+  onDeleteState: (index: number) => void
 }
 
 export function DataPanel({
@@ -42,37 +42,35 @@ export function DataPanel({
   onRenameState,
   onDeleteState,
 }: DataPanelProps) {
-  const activeState = dataStates[activeIndex];
-  const [jsonValue, setJsonValue] = useState(() =>
-    JSON.stringify(activeState?.data ?? {}, null, 2)
-  );
+  const activeState = dataStates[activeIndex]
+  const [jsonValue, setJsonValue] = useState(() => JSON.stringify(activeState?.data ?? {}, null, 2))
 
   // Update editor when active state changes
   useEffect(() => {
-    setJsonValue(JSON.stringify(activeState?.data ?? {}, null, 2));
-  }, [activeIndex, activeState]);
+    setJsonValue(JSON.stringify(activeState?.data ?? {}, null, 2))
+  }, [activeIndex, activeState])
 
   const handleChange = (value: string | undefined) => {
     if (value !== undefined) {
-      setJsonValue(value);
+      setJsonValue(value)
       try {
-        const parsed = JSON.parse(value);
-        onUpdateState(activeIndex, parsed);
+        const parsed = JSON.parse(value)
+        onUpdateState(activeIndex, parsed)
       } catch {
         // Invalid JSON, don't update
       }
     }
-  };
+  }
 
   const handleTabDoubleClick = (index: number) => {
     if (!dataStates[index]) {
-      return;
+      return
     }
-    const newName = prompt('Rename state:', dataStates[index].name);
+    const newName = prompt('Rename state:', dataStates[index].name)
     if (newName && newName.trim()) {
-      onRenameState(index, newName.trim());
+      onRenameState(index, newName.trim())
     }
-  };
+  }
 
   return (
     <div className="flex h-full flex-col border-t border-border bg-background">
@@ -85,7 +83,7 @@ export function DataPanel({
               'group flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors cursor-pointer flex-shrink-0 whitespace-nowrap',
               activeIndex === index
                 ? 'text-foreground bg-background rounded-t-md border-x border-t border-border -mb-px'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:text-foreground',
             )}
             onClick={() => onActiveIndexChange(index)}
             onDoubleClick={() => handleTabDoubleClick(index)}
@@ -94,8 +92,8 @@ export function DataPanel({
             {dataStates.length > 1 && index !== 0 && (
               <button
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onDeleteState(index);
+                  e.stopPropagation()
+                  onDeleteState(index)
                 }}
                 className="opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
               >
@@ -141,5 +139,5 @@ export function DataPanel({
         />
       </div>
     </div>
-  );
+  )
 }

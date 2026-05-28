@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const MUSIC_PLAYER_WIDGET: Widget = {
   id: 'gallery-music-player',
@@ -204,9 +204,9 @@ export const MUSIC_PLAYER_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const MUSIC_PLAYER_GALLERY = {
   widget: MUSIC_PLAYER_WIDGET,
   height: 340,
-};
+}

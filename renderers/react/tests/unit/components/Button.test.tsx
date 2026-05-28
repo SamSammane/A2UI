@@ -14,10 +14,16 @@
  * limitations under the License.
  */
 
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import {describe, it, expect, vi} from 'vitest';
+import {render, screen, fireEvent} from '@testing-library/react';
 import React from 'react';
-import { TestWrapper, TestRenderer, createSurfaceUpdate, createBeginRendering, getMockCallArg } from '../../utils';
+import {
+  TestWrapper,
+  TestRenderer,
+  createSurfaceUpdate,
+  createBeginRendering,
+  getMockCallArg,
+} from '../../utils';
 import type * as Types from '@a2ui/web_core/types/types';
 
 /**
@@ -37,7 +43,15 @@ function createButtonMessages(
   id: string,
   props: {
     actionName: string;
-    actionContext?: Array<{ key: string; value: { literalString?: string; literalNumber?: number; literalBoolean?: boolean; path?: string } }>;
+    actionContext?: Array<{
+      key: string;
+      value: {
+        literalString?: string;
+        literalNumber?: number;
+        literalBoolean?: boolean;
+        path?: string;
+      };
+    }>;
     childText?: string;
     primary?: boolean;
   },
@@ -53,8 +67,8 @@ function createButtonMessages(
           id: textId,
           component: {
             Text: {
-              text: { literalString: props.childText ?? 'Click me' },
-            usageHint: 'body',
+              text: {literalString: props.childText ?? 'Click me'},
+              usageHint: 'body',
             },
           },
         },
@@ -82,9 +96,9 @@ function createButtonMessages(
 describe('Button Component', () => {
   describe('Basic Rendering', () => {
     it('should render a button element', () => {
-      const messages = createButtonMessages('btn-1', { actionName: 'submit' });
+      const messages = createButtonMessages('btn-1', {actionName: 'submit'});
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -96,9 +110,9 @@ describe('Button Component', () => {
     });
 
     it('should render with wrapper div having correct class', () => {
-      const messages = createButtonMessages('btn-1', { actionName: 'submit' });
+      const messages = createButtonMessages('btn-1', {actionName: 'submit'});
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -115,7 +129,7 @@ describe('Button Component', () => {
         childText: 'Submit Form',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -137,12 +151,12 @@ describe('Button Component', () => {
         childText: 'Cancel',
       });
 
-      const { container: container1 } = render(
+      const {container: container1} = render(
         <TestWrapper>
           <TestRenderer messages={messages1} />
         </TestWrapper>
       );
-      const { container: container2 } = render(
+      const {container: container2} = render(
         <TestWrapper>
           <TestRenderer messages={messages2} />
         </TestWrapper>
@@ -160,7 +174,7 @@ describe('Button Component', () => {
   describe('Action Handling', () => {
     it('should call onAction with correct action name when clicked', () => {
       const mockOnAction = vi.fn();
-      const messages = createButtonMessages('btn-1', { actionName: 'submit-form' });
+      const messages = createButtonMessages('btn-1', {actionName: 'submit-form'});
 
       render(
         <TestWrapper onAction={mockOnAction}>
@@ -186,8 +200,8 @@ describe('Button Component', () => {
       const messages = createButtonMessages('btn-1', {
         actionName: 'delete-item',
         actionContext: [
-          { key: 'itemId', value: { literalString: '123' } },
-          { key: 'confirmed', value: { literalBoolean: true } },
+          {key: 'itemId', value: {literalString: '123'}},
+          {key: 'confirmed', value: {literalBoolean: true}},
         ],
       });
 
@@ -211,7 +225,7 @@ describe('Button Component', () => {
 
     it('should not call onAction before click', () => {
       const mockOnAction = vi.fn();
-      const messages = createButtonMessages('btn-1', { actionName: 'test' });
+      const messages = createButtonMessages('btn-1', {actionName: 'test'});
 
       render(
         <TestWrapper onAction={mockOnAction}>
@@ -225,7 +239,7 @@ describe('Button Component', () => {
 
     it('should call onAction multiple times for multiple clicks', () => {
       const mockOnAction = vi.fn();
-      const messages = createButtonMessages('btn-1', { actionName: 'increment' });
+      const messages = createButtonMessages('btn-1', {actionName: 'increment'});
 
       render(
         <TestWrapper onAction={mockOnAction}>
@@ -244,7 +258,7 @@ describe('Button Component', () => {
 
   describe('Accessibility', () => {
     it('should be focusable', () => {
-      const messages = createButtonMessages('btn-1', { actionName: 'action' });
+      const messages = createButtonMessages('btn-1', {actionName: 'action'});
 
       render(
         <TestWrapper>
@@ -259,7 +273,7 @@ describe('Button Component', () => {
 
     it('should be clickable via role', () => {
       const mockOnAction = vi.fn();
-      const messages = createButtonMessages('btn-1', { actionName: 'action' });
+      const messages = createButtonMessages('btn-1', {actionName: 'action'});
 
       render(
         <TestWrapper onAction={mockOnAction}>

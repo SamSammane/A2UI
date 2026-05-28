@@ -14,30 +14,30 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { A2uiMessageProcessor } from "@a2ui/web_core/data/model-processor";
-import * as Primitives from "@a2ui/web_core/types/primitives";
-import * as Types from "@a2ui/web_core/types/types";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
-import { extractNumberValue, extractStringValue } from "./utils/utils.js";
+import { html, css, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { A2uiMessageProcessor } from '@a2ui/web_core/data/model-processor'
+import * as Primitives from '@a2ui/web_core/types/primitives'
+import * as Types from '@a2ui/web_core/types/types'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
+import { extractNumberValue, extractStringValue } from './utils/utils.js'
 
-@customElement("a2ui-slider")
+@customElement('a2ui-slider')
 export class Slider extends Root {
   @property()
-  accessor value: Primitives.NumberValue | null = null;
+  accessor value: Primitives.NumberValue | null = null
 
   @property()
-  accessor minValue = 0;
+  accessor minValue = 0
 
   @property()
-  accessor maxValue = 0;
+  accessor maxValue = 0
 
   @property()
-  accessor label: Primitives.StringValue | null = null;
+  accessor label: Primitives.StringValue | null = null
 
   static styles = [
     structuralStyles,
@@ -59,98 +59,87 @@ export class Slider extends Root {
       .description {
       }
     `,
-  ];
+  ]
 
   #setBoundValue(value: string) {
     if (!this.value || !this.processor) {
-      return;
+      return
     }
 
-    if (!("path" in this.value)) {
-      return;
+    if (!('path' in this.value)) {
+      return
     }
 
     if (!this.value.path) {
-      return;
+      return
     }
 
     this.processor.setData(
       this.component,
       this.value.path,
       value,
-      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-    );
+      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+    )
   }
 
   #renderField(value: string | number) {
-    return html`<section
-      class=${classMap(this.theme.components.Slider.container)}
-    >
+    return html`<section class=${classMap(this.theme.components.Slider.container)}>
       <label class=${classMap(this.theme.components.Slider.label)} for="data">
-        ${this.label?.literalString ?? ""}
+        ${this.label?.literalString ?? ''}
       </label>
       <input
         autocomplete="off"
         class=${classMap(this.theme.components.Slider.element)}
-        style=${this.theme.additionalStyles?.Slider
-          ? styleMap(this.theme.additionalStyles?.Slider)
-          : nothing}
+        style=${this.theme.additionalStyles?.Slider ? styleMap(this.theme.additionalStyles?.Slider) : nothing}
         @input=${(evt: Event) => {
           if (!(evt.target instanceof HTMLInputElement)) {
-            return;
+            return
           }
 
-          this.#setBoundValue(evt.target.value);
+          this.#setBoundValue(evt.target.value)
         }}
         id="data"
         name="data"
         .value=${value}
         type="range"
-        min=${this.minValue ?? "0"}
-        max=${this.maxValue ?? "0"}
+        min=${this.minValue ?? '0'}
+        max=${this.maxValue ?? '0'}
       />
       <span class=${classMap(this.theme.components.Slider.label)}
-        >${this.value
-          ? extractNumberValue(
-              this.value,
-              this.component,
-              this.processor,
-              this.surfaceId
-            )
-          : "0"}</span
+        >${this.value ? extractNumberValue(this.value, this.component, this.processor, this.surfaceId) : '0'}</span
       >
-    </section>`;
+    </section>`
   }
 
   render() {
-    if (this.value && typeof this.value === "object") {
-      if ("literalNumber" in this.value && this.value.literalNumber) {
-        return this.#renderField(this.value.literalNumber);
-      } else if ("literal" in this.value && this.value.literal !== undefined) {
-        return this.#renderField(this.value.literal);
-      } else if (this.value && "path" in this.value && this.value.path) {
+    if (this.value && typeof this.value === 'object') {
+      if ('literalNumber' in this.value && this.value.literalNumber) {
+        return this.#renderField(this.value.literalNumber)
+      } else if ('literal' in this.value && this.value.literal !== undefined) {
+        return this.#renderField(this.value.literal)
+      } else if (this.value && 'path' in this.value && this.value.path) {
         if (!this.processor || !this.component) {
-          return html`(no processor)`;
+          return html`(no processor)`
         }
 
         const textValue = this.processor.getData(
           this.component,
           this.value.path,
-          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-        );
+          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+        )
 
         if (textValue === null) {
-          return html`Invalid value`;
+          return html`Invalid value`
         }
 
-        if (typeof textValue !== "string" && typeof textValue !== "number") {
-          return html`Invalid value`;
+        if (typeof textValue !== 'string' && typeof textValue !== 'number') {
+          return html`Invalid value`
         }
 
-        return this.#renderField(textValue);
+        return this.#renderField(textValue)
       }
     }
 
-    return nothing;
+    return nothing
   }
 }

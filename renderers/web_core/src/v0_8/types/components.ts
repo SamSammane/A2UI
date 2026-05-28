@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type { z } from "zod";
+import type { z } from 'zod'
 import type {
   ActionSchema,
   AudioPlayerSchema,
@@ -35,24 +35,24 @@ import type {
   TextFieldSchema,
   TextSchema,
   VideoSchema,
-} from "../schema/common-types.js";
+} from '../schema/common-types.js'
 
-export type Action = z.infer<typeof ActionSchema>;
-export type Text = z.infer<typeof TextSchema>;
-export type Image = z.infer<typeof ImageSchema>;
-export type Icon = z.infer<typeof IconSchema>;
-export type Video = z.infer<typeof VideoSchema>;
-export type AudioPlayer = z.infer<typeof AudioPlayerSchema>;
-export type Tabs = z.infer<typeof TabsSchema>;
-export type Row = z.infer<typeof RowSchema>;
-export type Column = z.infer<typeof ColumnSchema>;
-export type List = z.infer<typeof ListSchema>;
-export type Button = z.infer<typeof ButtonSchema>;
-export type Modal = z.infer<typeof ModalSchema>;
-export type Card = z.infer<typeof CardSchema>;
-export type Divider = z.infer<typeof DividerSchema>;
-export type TextField = z.infer<typeof TextFieldSchema>;
-export type Checkbox = z.infer<typeof CheckboxSchema>;
-export type DateTimeInput = z.infer<typeof DateTimeInputSchema>;
-export type MultipleChoice = z.infer<typeof MultipleChoiceSchema>;
-export type Slider = z.infer<typeof SliderSchema>;
+export type Action = z.infer<typeof ActionSchema>
+export type Text = z.infer<typeof TextSchema>
+export type Image = z.infer<typeof ImageSchema>
+export type Icon = z.infer<typeof IconSchema>
+export type Video = z.infer<typeof VideoSchema>
+export type AudioPlayer = z.infer<typeof AudioPlayerSchema>
+export type Tabs = z.infer<typeof TabsSchema>
+export type Row = z.infer<typeof RowSchema>
+export type Column = z.infer<typeof ColumnSchema>
+export type List = z.infer<typeof ListSchema>
+export type Button = z.infer<typeof ButtonSchema>
+export type Modal = z.infer<typeof ModalSchema>
+export type Card = z.infer<typeof CardSchema>
+export type Divider = z.infer<typeof DividerSchema>
+export type TextField = z.infer<typeof TextFieldSchema>
+export type Checkbox = z.infer<typeof CheckboxSchema>
+export type DateTimeInput = z.infer<typeof DateTimeInputSchema>
+export type MultipleChoice = z.infer<typeof MultipleChoiceSchema>
+export type Slider = z.infer<typeof SliderSchema>

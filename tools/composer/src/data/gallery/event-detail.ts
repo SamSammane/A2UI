@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 17. Event Detail Card
 export const EVENT_DETAIL_WIDGET: Widget = {
@@ -175,6 +175,6 @@ export const EVENT_DETAIL_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const EVENT_DETAIL_GALLERY = { widget: EVENT_DETAIL_WIDGET, height: 300 };
+export const EVENT_DETAIL_GALLERY = { widget: EVENT_DETAIL_WIDGET, height: 300 }

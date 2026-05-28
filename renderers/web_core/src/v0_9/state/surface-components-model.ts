@@ -14,23 +14,23 @@
  * limitations under the License.
  */
 
-import { ComponentModel } from "./component-model.js";
-import { EventEmitter, EventSource } from "../common/events.js";
-import { A2uiStateError } from "../errors.js";
+import { ComponentModel } from './component-model.js'
+import { EventEmitter, EventSource } from '../common/events.js'
+import { A2uiStateError } from '../errors.js'
 
 /**
  * Manages the collection of components for a specific surface.
  */
 export class SurfaceComponentsModel {
-  private components: Map<string, ComponentModel> = new Map();
+  private components: Map<string, ComponentModel> = new Map()
 
-  private readonly _onCreated = new EventEmitter<ComponentModel>();
-  private readonly _onDeleted = new EventEmitter<string>();
+  private readonly _onCreated = new EventEmitter<ComponentModel>()
+  private readonly _onDeleted = new EventEmitter<string>()
 
   /** Fires when a new component is added to the model. */
-  readonly onCreated: EventSource<ComponentModel> = this._onCreated;
+  readonly onCreated: EventSource<ComponentModel> = this._onCreated
   /** Fires when a component is removed, providing the ID of the deleted component. */
-  readonly onDeleted: EventSource<string> = this._onDeleted;
+  readonly onDeleted: EventSource<string> = this._onDeleted
 
   /**
    * Retrieves a component by its ID.
@@ -40,14 +40,14 @@ export class SurfaceComponentsModel {
    * @returns The component model, or undefined if not found.
    */
   get(id: string): ComponentModel | undefined {
-    return this.components.get(id);
+    return this.components.get(id)
   }
 
   /**
    * Returns an iterator over the components in the model.
    */
   get entries(): IterableIterator<[string, ComponentModel]> {
-    return this.components.entries();
+    return this.components.entries()
   }
 
   /**
@@ -58,13 +58,11 @@ export class SurfaceComponentsModel {
    */
   addComponent(component: ComponentModel): void {
     if (this.components.has(component.id)) {
-      throw new A2uiStateError(
-        `Component with id '${component.id}' already exists.`,
-      );
+      throw new A2uiStateError(`Component with id '${component.id}' already exists.`)
     }
 
-    this.components.set(component.id, component);
-    this._onCreated.emit(component);
+    this.components.set(component.id, component)
+    this._onCreated.emit(component)
   }
 
   /**
@@ -74,11 +72,11 @@ export class SurfaceComponentsModel {
    * @param id The ID of the component to remove.
    */
   removeComponent(id: string): void {
-    const component = this.components.get(id);
+    const component = this.components.get(id)
     if (component) {
-      this.components.delete(id);
-      component.dispose();
-      this._onDeleted.emit(id);
+      this.components.delete(id)
+      component.dispose()
+      this._onDeleted.emit(id)
     }
   }
 
@@ -87,10 +85,10 @@ export class SurfaceComponentsModel {
    */
   dispose(): void {
     for (const component of this.components.values()) {
-      component.dispose();
+      component.dispose()
     }
-    this.components.clear();
-    this._onCreated.dispose();
-    this._onDeleted.dispose();
+    this.components.clear()
+    this._onCreated.dispose()
+    this._onDeleted.dispose()
   }
 }

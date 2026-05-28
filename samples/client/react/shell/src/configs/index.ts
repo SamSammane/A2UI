@@ -14,5 +14,5 @@
  * limitations under the License.
  */
 
-export * from './types';
-export { config as restaurantConfig } from './restaurant';
+export * from './types'
+export { config as restaurantConfig } from './restaurant'

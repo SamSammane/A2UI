@@ -14,58 +14,50 @@
  * limitations under the License.
  */
 
-import { CustomElementConstructorOf } from "./ui.js";
+import { CustomElementConstructorOf } from './ui.js'
 
 export class ComponentRegistry {
-  private schemas: Map<string, unknown> = new Map();
-  private registry: Map<string, CustomElementConstructorOf<HTMLElement>> =
-    new Map();
+  private schemas: Map<string, unknown> = new Map()
+  private registry: Map<string, CustomElementConstructorOf<HTMLElement>> = new Map()
 
-  register(
-    typeName: string,
-    constructor: CustomElementConstructorOf<HTMLElement>,
-    tagName?: string,
-    schema?: unknown
-  ) {
+  register(typeName: string, constructor: CustomElementConstructorOf<HTMLElement>, tagName?: string, schema?: unknown) {
     if (!/^[a-zA-Z0-9]+$/.test(typeName)) {
-      throw new Error(
-        `[Registry] Invalid typeName '${typeName}'. Must be alphanumeric.`
-      );
+      throw new Error(`[Registry] Invalid typeName '${typeName}'. Must be alphanumeric.`)
     }
 
-    this.registry.set(typeName, constructor);
+    this.registry.set(typeName, constructor)
     if (schema) {
-      this.schemas.set(typeName, schema);
+      this.schemas.set(typeName, schema)
     }
-    const actualTagName = tagName || `a2ui-custom-${typeName.toLowerCase()}`;
+    const actualTagName = tagName || `a2ui-custom-${typeName.toLowerCase()}`
 
-    const existingName = customElements.getName(constructor);
+    const existingName = customElements.getName(constructor)
     if (existingName) {
       // Constructor is already registered.
       if (existingName !== actualTagName) {
         throw new Error(
-          `Component ${typeName} is already registered as ${existingName}, but requested as ${actualTagName}.`
-        );
+          `Component ${typeName} is already registered as ${existingName}, but requested as ${actualTagName}.`,
+        )
       }
-      return;
+      return
     }
 
     if (!customElements.get(actualTagName)) {
-      customElements.define(actualTagName, constructor);
+      customElements.define(actualTagName, constructor)
     }
   }
 
   get(typeName: string): CustomElementConstructorOf<HTMLElement> | undefined {
-    return this.registry.get(typeName);
+    return this.registry.get(typeName)
   }
 
   getInlineCatalog(): { components: { [key: string]: unknown } } {
-    const components: { [key: string]: unknown } = {};
+    const components: { [key: string]: unknown } = {}
     for (const [key, value] of this.schemas) {
-      components[key] = value;
+      components[key] = value
     }
-    return { components };
+    return { components }
   }
 }
 
-export const componentRegistry = new ComponentRegistry();
+export const componentRegistry = new ComponentRegistry()

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { AppConfig } from './types';
+import { AppConfig } from './types'
 
 export const config: AppConfig = {
   key: 'restaurant',
@@ -54,4 +54,4 @@ export const config: AppConfig = {
     'Almost there...',
   ],
   serverUrl: 'http://localhost:10002',
-};
+}

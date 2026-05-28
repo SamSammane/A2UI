@@ -13,29 +13,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { LitElement, html, css, nothing, unsafeCSS } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { SnackbarMessage, SnackbarUUID, SnackType } from "../types/types";
-import { repeat } from "lit/directives/repeat.js";
-import { SnackbarActionEvent } from "../events/events";
-import { classMap } from "lit/directives/class-map.js";
-import { v0_8 } from "@a2ui/lit";
+import { LitElement, html, css, nothing, unsafeCSS } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { SnackbarMessage, SnackbarUUID, SnackType } from '../types/types'
+import { repeat } from 'lit/directives/repeat.js'
+import { SnackbarActionEvent } from '../events/events'
+import { classMap } from 'lit/directives/class-map.js'
+import { v0_8 } from '@a2ui/lit'
 
-const DEFAULT_TIMEOUT = 8000;
+const DEFAULT_TIMEOUT = 8000
 
-@customElement("ui-snackbar")
+@customElement('ui-snackbar')
 export class Snackbar extends LitElement {
   @property({ reflect: true, type: Boolean })
-  accessor active = false;
+  accessor active = false
 
   @property({ reflect: true, type: Boolean })
-  accessor error = false;
+  accessor error = false
 
   @property()
-  accessor timeout = DEFAULT_TIMEOUT;
+  accessor timeout = DEFAULT_TIMEOUT
 
-  #messages: SnackbarMessage[] = [];
-  #timeout = 0;
+  #messages: SnackbarMessage[] = []
+  #timeout = 0
 
   static styles = [
     unsafeCSS(v0_8.Styles.structuralStyles),
@@ -61,8 +61,7 @@ export class Snackbar extends LitElement {
         z-index: 1800;
         scrollbar-width: none;
         overflow-x: scroll;
-        font: 400 var(--bb-body-medium) / var(--bb-body-line-height-medium)
-          var(--bb-font-family);
+        font: 400 var(--bb-body-medium) / var(--bb-body-line-height-medium) var(--bb-font-family);
       }
 
       :host([active]) {
@@ -109,8 +108,7 @@ export class Snackbar extends LitElement {
         margin-right: var(--bb-grid-size-3);
 
         & button {
-          font: 500 var(--bb-body-medium) / var(--bb-body-line-height-medium)
-            var(--bb-font-family);
+          font: 500 var(--bb-body-medium) / var(--bb-body-line-height-medium) var(--bb-font-family);
           padding: 0;
           background: transparent;
           border: none;
@@ -165,135 +163,124 @@ export class Snackbar extends LitElement {
         }
       }
     `,
-  ];
+  ]
 
   show(message: SnackbarMessage, replaceAll = false) {
-    const existingMessage = this.#messages.findIndex(
-      (msg) => msg.id === message.id
-    );
+    const existingMessage = this.#messages.findIndex((msg) => msg.id === message.id)
     if (existingMessage === -1) {
       if (replaceAll) {
-        this.#messages.length = 0;
+        this.#messages.length = 0
       }
 
-      this.#messages.push(message);
+      this.#messages.push(message)
     } else {
-      this.#messages[existingMessage] = message;
+      this.#messages[existingMessage] = message
     }
 
-    window.clearTimeout(this.#timeout);
+    window.clearTimeout(this.#timeout)
     if (!this.#messages.every((msg) => msg.persistent)) {
       this.#timeout = window.setTimeout(() => {
-        this.hide();
-      }, this.timeout);
+        this.hide()
+      }, this.timeout)
     }
 
-    this.error = this.#messages.some((msg) => msg.type === SnackType.ERROR);
-    this.active = true;
-    this.requestUpdate();
+    this.error = this.#messages.some((msg) => msg.type === SnackType.ERROR)
+    this.active = true
+    this.requestUpdate()
 
-    return message.id;
+    return message.id
   }
 
   hide(id?: SnackbarUUID) {
     if (id) {
-      const idx = this.#messages.findIndex((msg) => msg.id === id);
+      const idx = this.#messages.findIndex((msg) => msg.id === id)
       if (idx !== -1) {
-        this.#messages.splice(idx, 1);
+        this.#messages.splice(idx, 1)
       }
     } else {
-      this.#messages.length = 0;
+      this.#messages.length = 0
     }
 
-    this.active = this.#messages.length !== 0;
+    this.active = this.#messages.length !== 0
     this.updateComplete.then((avoidedUpdate) => {
       if (!avoidedUpdate) {
-        return;
+        return
       }
 
-      this.requestUpdate();
-    });
+      this.requestUpdate()
+    })
   }
 
   render() {
-    let rotate = false;
-    let icon = "";
+    let rotate = false
+    let icon = ''
     for (let i = this.#messages.length - 1; i >= 0; i--) {
-      if (
-        !this.#messages[i].type ||
-        this.#messages[i].type === SnackType.NONE
-      ) {
-        continue;
+      if (!this.#messages[i].type || this.#messages[i].type === SnackType.NONE) {
+        continue
       }
 
-      icon = this.#messages[i].type;
+      icon = this.#messages[i].type
       if (this.#messages[i].type === SnackType.PENDING) {
-        icon = "progress_activity";
-        rotate = true;
+        icon = 'progress_activity'
+        rotate = true
       }
-      break;
+      break
     }
 
     return html` ${icon
-      ? html`<span
+        ? html`<span
             class=${classMap({
-        "g-icon": true,
-        round: true,
-        filled: true,
-        rotate,
-      })}
+              'g-icon': true,
+              round: true,
+              filled: true,
+              rotate,
+            })}
             >${icon}</span
           >`
-      : nothing}
+        : nothing}
       <div id="messages">
         ${repeat(
-        this.#messages,
-        (message) => message.id,
-        (message) => {
-          return html`<div>${message.message}</div>`;
-        }
-      )}
+          this.#messages,
+          (message) => message.id,
+          (message) => {
+            return html`<div>${message.message}</div>`
+          },
+        )}
       </div>
       <div id="actions">
         ${repeat(
-        this.#messages,
-        (message) => message.id,
-        (message) => {
-          if (!message.actions) {
-            return nothing;
-          }
+          this.#messages,
+          (message) => message.id,
+          (message) => {
+            if (!message.actions) {
+              return nothing
+            }
 
-          return html`${repeat(
-            message.actions,
-            (action) => action.value,
-            (action) => {
-              return html`<button
+            return html`${repeat(
+              message.actions,
+              (action) => action.value,
+              (action) => {
+                return html`<button
                   @click=${() => {
-                  this.hide();
-                  this.dispatchEvent(
-                    new SnackbarActionEvent(
-                      action.action,
-                      action.value,
-                      action.callback
-                    )
-                  );
-                }}
+                    this.hide()
+                    this.dispatchEvent(new SnackbarActionEvent(action.action, action.value, action.callback))
+                  }}
                 >
                   ${action.title}
-                </button>`;
-            }
-          )}`;
-        }
-      )}
+                </button>`
+              },
+            )}`
+          },
+        )}
       </div>
       <button
         id="close"
         @click=${() => {
-        this.hide();
-        this.dispatchEvent(new SnackbarActionEvent("dismiss"));
-      }}
+          this.hide()
+          this.dispatchEvent(new SnackbarActionEvent('dismiss'))
+        }}
       >
         <span class="g-icon">close</span>
-      </button>`;
+      </button>`
   }
 }

@@ -34,49 +34,41 @@
  * and the app runs without requiring sign-in.
  */
 
-import { initializeApp } from "firebase/app";
-import {
-  getAuth,
-  signInWithPopup,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signOut,
-  User,
-  Auth,
-} from "firebase/auth";
+import { initializeApp } from 'firebase/app'
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, User, Auth } from 'firebase/auth'
 
 // Firebase configuration - reads from environment variables set in .env
 // These are populated by the Quickstart notebook or can be set manually
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "",
-};
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+}
 
 // Check if Firebase is configured (API key present)
-export const isFirebaseConfigured = !!firebaseConfig.apiKey;
+export const isFirebaseConfigured = !!firebaseConfig.apiKey
 
 // Initialize Firebase only if configured
-let app: ReturnType<typeof initializeApp> | null = null;
-let auth: Auth | null = null;
+let app: ReturnType<typeof initializeApp> | null = null
+let auth: Auth | null = null
 
 if (isFirebaseConfigured) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
+  app = initializeApp(firebaseConfig)
+  auth = getAuth(app)
 } else {
-  console.log("[Auth] Firebase not configured - running in local dev mode (no auth required)");
+  console.log('[Auth] Firebase not configured - running in local dev mode (no auth required)')
 }
 
 // Google provider
 // Note: The 'hd' parameter is just a UI hint to show accounts from a specific domain.
 // It does NOT enforce access - the server does that via /api/check-access.
-const provider = new GoogleAuthProvider();
-const hintDomain = import.meta.env.VITE_ALLOWED_DOMAIN;
+const provider = new GoogleAuthProvider()
+const hintDomain = import.meta.env.VITE_ALLOWED_DOMAIN
 if (hintDomain) {
-  provider.setCustomParameters({ hd: hintDomain });
+  provider.setCustomParameters({ hd: hintDomain })
 }
 
 // ============================================================================
@@ -88,8 +80,8 @@ if (hintDomain) {
  * Note: This only checks Firebase auth, not server authorization
  */
 export function getCurrentUser(): User | null {
-  if (!auth) return null;
-  return auth.currentUser;
+  if (!auth) return null
+  return auth.currentUser
 }
 
 /**
@@ -97,14 +89,14 @@ export function getCurrentUser(): User | null {
  * In local dev mode, returns null (API server allows unauthenticated requests locally)
  */
 export async function getIdToken(): Promise<string | null> {
-  if (!auth) return null;
-  const user = auth.currentUser;
-  if (!user) return null;
+  if (!auth) return null
+  const user = auth.currentUser
+  if (!user) return null
   try {
-    return await user.getIdToken();
+    return await user.getIdToken()
   } catch (error) {
-    console.error("[Auth] Failed to get ID token:", error);
-    return null;
+    console.error('[Auth] Failed to get ID token:', error)
+    return null
   }
 }
 
@@ -114,18 +106,18 @@ export async function getIdToken(): Promise<string | null> {
  * Returns true if authorized, false otherwise.
  */
 export async function checkServerAuthorization(): Promise<boolean> {
-  const token = await getIdToken();
-  if (!token) return false;
+  const token = await getIdToken()
+  if (!token) return false
 
   try {
-    const response = await fetch("/api/check-access", {
-      method: "GET",
+    const response = await fetch('/api/check-access', {
+      method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
-    });
-    return response.ok;
+    })
+    return response.ok
   } catch (error) {
-    console.error("[Auth] Server authorization check failed:", error);
-    return false;
+    console.error('[Auth] Server authorization check failed:', error)
+    return false
   }
 }
 
@@ -136,19 +128,19 @@ export async function checkServerAuthorization(): Promise<boolean> {
  */
 export async function signInWithGoogle(): Promise<User | null> {
   if (!auth) {
-    console.warn("[Auth] signInWithGoogle called but Firebase not configured");
-    return null;
+    console.warn('[Auth] signInWithGoogle called but Firebase not configured')
+    return null
   }
   try {
-    const result = await signInWithPopup(auth, provider);
-    console.log(`[Auth] Firebase sign-in successful: ${result.user.email}`);
-    return result.user;
+    const result = await signInWithPopup(auth, provider)
+    console.log(`[Auth] Firebase sign-in successful: ${result.user.email}`)
+    return result.user
   } catch (error: any) {
-    if (error.code === "auth/popup-closed-by-user") {
-      console.log("[Auth] Sign-in cancelled by user");
-      return null;
+    if (error.code === 'auth/popup-closed-by-user') {
+      console.log('[Auth] Sign-in cancelled by user')
+      return null
     }
-    throw error;
+    throw error
   }
 }
 
@@ -156,9 +148,9 @@ export async function signInWithGoogle(): Promise<User | null> {
  * Sign out current user
  */
 export async function signOutUser(): Promise<void> {
-  if (!auth) return;
-  await signOut(auth);
-  console.log("[Auth] Signed out");
+  if (!auth) return
+  await signOut(auth)
+  console.log('[Auth] Signed out')
 }
 
 /**
@@ -166,16 +158,14 @@ export async function signOutUser(): Promise<void> {
  * Callback receives user if authenticated, null otherwise
  * Note: This only tracks Firebase auth state, not server authorization
  */
-export function onAuthChange(
-  callback: (user: User | null) => void
-): () => void {
+export function onAuthChange(callback: (user: User | null) => void): () => void {
   // Local dev mode: no Firebase, skip auth entirely
   if (!auth) {
-    setTimeout(() => callback(null), 0);
-    return () => {};
+    setTimeout(() => callback(null), 0)
+    return () => {}
   }
 
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, callback)
 }
 
 /**
@@ -183,6 +173,6 @@ export function onAuthChange(
  * Note: This does not check server authorization
  */
 export function isAuthenticated(): boolean {
-  if (!auth) return false;
-  return auth.currentUser !== null;
+  if (!auth) return false
+  return auth.currentUser !== null
 }

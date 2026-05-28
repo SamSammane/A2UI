@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const FLIGHT_STATUS_WIDGET: Widget = {
   id: 'gallery-flight-status',
@@ -267,9 +267,9 @@ export const FLIGHT_STATUS_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const FLIGHT_STATUS_GALLERY = {
   widget: FLIGHT_STATUS_WIDGET,
   height: 200,
-};
+}

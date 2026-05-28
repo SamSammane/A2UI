@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const CALENDAR_DAY_WIDGET: Widget = {
   id: 'gallery-calendar-day',
@@ -226,9 +226,9 @@ export const CALENDAR_DAY_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const CALENDAR_DAY_GALLERY = {
   widget: CALENDAR_DAY_WIDGET,
   height: 280,
-};
+}

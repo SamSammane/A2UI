@@ -14,43 +14,43 @@
  * limitations under the License.
  */
 
-import { HTMLTemplateResult } from "lit";
+import { HTMLTemplateResult } from 'lit'
 
 export enum SnackType {
-  NONE = "none",
-  INFORMATION = "information",
-  WARNING = "warning",
-  ERROR = "error",
-  PENDING = "pending",
+  NONE = 'none',
+  INFORMATION = 'information',
+  WARNING = 'warning',
+  ERROR = 'error',
+  PENDING = 'pending',
 }
 
-export type SnackbarUUID = ReturnType<typeof globalThis.crypto.randomUUID>;
+export type SnackbarUUID = ReturnType<typeof globalThis.crypto.randomUUID>
 
 export type SnackbarAction = {
-  title: string;
-  action: string;
-  value?: HTMLTemplateResult | string;
-  callback?: () => void;
-};
+  title: string
+  action: string
+  value?: HTMLTemplateResult | string
+  callback?: () => void
+}
 
 export type SnackbarMessage = {
-  id: SnackbarUUID;
-  type: SnackType;
-  persistent: boolean;
-  message: string | HTMLTemplateResult;
-  actions?: SnackbarAction[];
-};
+  id: SnackbarUUID
+  type: SnackType
+  persistent: boolean
+  message: string | HTMLTemplateResult
+  actions?: SnackbarAction[]
+}
 
 export type EnumValue = {
-  title: string;
-  id: string;
-  icon?: string;
-  description?: string;
-  tag?: string; // Typically used for keyboard shortcuts.
-  hidden?: boolean;
+  title: string
+  id: string
+  icon?: string
+  description?: string
+  tag?: string // Typically used for keyboard shortcuts.
+  hidden?: boolean
   /**
    * A brief message that can be presented to the user.
    * Currently used to provide proactive quota notification.
    */
-  info?: string;
-};
+  info?: string
+}

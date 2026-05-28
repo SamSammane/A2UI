@@ -14,28 +14,28 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { A2uiMessageProcessor } from "@a2ui/web_core/data/model-processor";
-import * as Primitives from "@a2ui/web_core/types/primitives";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
+import { html, css, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { A2uiMessageProcessor } from '@a2ui/web_core/data/model-processor'
+import * as Primitives from '@a2ui/web_core/types/primitives'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
 
-@customElement("a2ui-datetimeinput")
+@customElement('a2ui-datetimeinput')
 export class DateTimeInput extends Root {
   @property()
-  accessor value: Primitives.StringValue | null = null;
+  accessor value: Primitives.StringValue | null = null
 
   @property()
-  accessor label: Primitives.StringValue | null = null;
+  accessor label: Primitives.StringValue | null = null
 
   @property({ reflect: false, type: Boolean })
-  accessor enableDate = true;
+  accessor enableDate = true
 
   @property({ reflect: false, type: Boolean })
-  accessor enableTime = true;
+  accessor enableTime = true
 
   static styles = [
     structuralStyles,
@@ -59,36 +59,32 @@ export class DateTimeInput extends Root {
         width: 100%;
       }
     `,
-  ];
+  ]
 
   #setBoundValue(value: string) {
     if (!this.value || !this.processor) {
-      return;
+      return
     }
 
-    if (!("path" in this.value)) {
-      return;
+    if (!('path' in this.value)) {
+      return
     }
 
     if (!this.value.path) {
-      return;
+      return
     }
 
     this.processor.setData(
       this.component,
       this.value.path,
       value,
-      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-    );
+      this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+    )
   }
 
   #renderField(value: string) {
-    return html`<section
-      class=${classMap(this.theme.components.DateTimeInput.container)}
-    >
-      <label
-        for="data"
-        class=${classMap(this.theme.components.DateTimeInput.label)}
+    return html`<section class=${classMap(this.theme.components.DateTimeInput.container)}>
+      <label for="data" class=${classMap(this.theme.components.DateTimeInput.label)}
         >${this.#getPlaceholderText()}</label
       >
       <input
@@ -99,10 +95,10 @@ export class DateTimeInput extends Root {
           : nothing}
         @input=${(evt: Event) => {
           if (!(evt.target instanceof HTMLInputElement)) {
-            return;
+            return
           }
 
-          this.#setBoundValue(evt.target.value);
+          this.#setBoundValue(evt.target.value)
         }}
         id="data"
         name="data"
@@ -110,88 +106,88 @@ export class DateTimeInput extends Root {
         .placeholder=${this.#getPlaceholderText()}
         .type=${this.#getInputType()}
       />
-    </section>`;
+    </section>`
   }
 
   #getInputType() {
     if (this.enableDate && this.enableTime) {
-      return "datetime-local";
+      return 'datetime-local'
     } else if (this.enableDate) {
-      return "date";
+      return 'date'
     } else if (this.enableTime) {
-      return "time";
+      return 'time'
     }
 
-    return "datetime-local";
+    return 'datetime-local'
   }
 
   #formatInputValue(value: string) {
-    const inputType = this.#getInputType();
-    const date = value ? new Date(value) : null;
+    const inputType = this.#getInputType()
+    const date = value ? new Date(value) : null
 
     if (!date || isNaN(date.getTime())) {
-      return "";
+      return ''
     }
 
-    const year = this.#padNumber(date.getFullYear());
-    const month = this.#padNumber(date.getMonth() + 1);
-    const day = this.#padNumber(date.getDate());
-    const hours = this.#padNumber(date.getHours());
-    const minutes = this.#padNumber(date.getMinutes());
+    const year = this.#padNumber(date.getFullYear())
+    const month = this.#padNumber(date.getMonth() + 1)
+    const day = this.#padNumber(date.getDate())
+    const hours = this.#padNumber(date.getHours())
+    const minutes = this.#padNumber(date.getMinutes())
 
     // Browsers are picky with what format they allow for the `value` attribute of date/time inputs.
     // We need to parse it out of the provided value. Note that we don't use `toISOString`,
     // because the resulting value is relative to UTC.
-    if (inputType === "date") {
-      return `${year}-${month}-${day}`;
-    } else if (inputType === "time") {
-      return `${hours}:${minutes}`;
+    if (inputType === 'date') {
+      return `${year}-${month}-${day}`
+    } else if (inputType === 'time') {
+      return `${hours}:${minutes}`
     }
 
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
+    return `${year}-${month}-${day}T${hours}:${minutes}`
   }
 
   #padNumber(value: number) {
-    return value.toString().padStart(2, "0");
+    return value.toString().padStart(2, '0')
   }
 
   #getPlaceholderText() {
     // TODO: this should likely be passed from the model.
-    const inputType = this.#getInputType();
+    const inputType = this.#getInputType()
 
-    if (inputType === "date") {
-      return "Date";
-    } else if (inputType === "time") {
-      return "Time";
+    if (inputType === 'date') {
+      return 'Date'
+    } else if (inputType === 'time') {
+      return 'Time'
     }
 
-    return "Date & Time";
+    return 'Date & Time'
   }
 
   render() {
-    if (this.value && typeof this.value === "object") {
-      if ("literalString" in this.value && this.value.literalString) {
-        return this.#renderField(this.value.literalString);
-      } else if ("literal" in this.value && this.value.literal !== undefined) {
-        return this.#renderField(this.value.literal);
-      } else if (this.value && "path" in this.value && this.value.path) {
+    if (this.value && typeof this.value === 'object') {
+      if ('literalString' in this.value && this.value.literalString) {
+        return this.#renderField(this.value.literalString)
+      } else if ('literal' in this.value && this.value.literal !== undefined) {
+        return this.#renderField(this.value.literal)
+      } else if (this.value && 'path' in this.value && this.value.path) {
         if (!this.processor || !this.component) {
-          return html`(no model)`;
+          return html`(no model)`
         }
 
         const textValue = this.processor.getData(
           this.component,
           this.value.path,
-          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-        );
-        if (typeof textValue !== "string") {
-          return html`(invalid)`;
+          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+        )
+        if (typeof textValue !== 'string') {
+          return html`(invalid)`
         }
 
-        return this.#renderField(textValue);
+        return this.#renderField(textValue)
       }
     }
 
-    return nothing;
+    return nothing
   }
 }

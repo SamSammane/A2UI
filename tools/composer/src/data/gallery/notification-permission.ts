@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const NOTIFICATION_PERMISSION_WIDGET: Widget = {
   id: 'gallery-notification-permission',
@@ -123,9 +123,9 @@ export const NOTIFICATION_PERMISSION_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const NOTIFICATION_PERMISSION_GALLERY = {
   widget: NOTIFICATION_PERMISSION_WIDGET,
   height: 180,
-};
+}

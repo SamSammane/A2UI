@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 16. Workout Summary
 export const WORKOUT_SUMMARY_WIDGET: Widget = {
@@ -188,6 +188,6 @@ export const WORKOUT_SUMMARY_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const WORKOUT_SUMMARY_GALLERY = { widget: WORKOUT_SUMMARY_WIDGET, height: 280 };
+export const WORKOUT_SUMMARY_GALLERY = { widget: WORKOUT_SUMMARY_WIDGET, height: 280 }

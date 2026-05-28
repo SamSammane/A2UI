@@ -45,50 +45,40 @@
  */
 export function parseRobustJSON(input: string | unknown): unknown {
   // If already an object (shouldn't happen but be defensive)
-  if (typeof input !== "string") {
-    return input;
+  if (typeof input !== 'string') {
+    return input
   }
 
   // Trim whitespace
-  const trimmed = input.trim();
+  const trimmed = input.trim()
 
   // Strategy 1: Try standard JSON.parse
   try {
-    const result = JSON.parse(trimmed);
+    const result = JSON.parse(trimmed)
     // If the result is a string that looks like JSON, try parsing it again
-    if (
-      typeof result === "string" &&
-      (result.trim().startsWith("{") || result.trim().startsWith("["))
-    ) {
+    if (typeof result === 'string' && (result.trim().startsWith('{') || result.trim().startsWith('['))) {
       try {
-        return parseRobustJSON(result);
+        return parseRobustJSON(result)
       } catch {
         // If recursive call fails, return the first result
-        return result;
+        return result
       }
     }
-    return result;
+    return result
   } catch (firstError) {
     // Strategy 2: Check if it's a malformed string that looks like JSON but has unescaped quotes
     // This happens when AI sends: "{ "foo": "bar" }" instead of '{ "foo": "bar" }' or "{ \"foo\": \"bar\" }"
 
     // If the string starts and ends with quotes, try removing the outer quotes
-    if (
-      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'"))
-    ) {
+    if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
       try {
-        const withoutOuterQuotes = trimmed.slice(1, -1);
-        return JSON.parse(withoutOuterQuotes);
+        const withoutOuterQuotes = trimmed.slice(1, -1)
+        return JSON.parse(withoutOuterQuotes)
       } catch {
         // Strategy 3: Try to unescape common escape sequences that might be double-escaped
         try {
-          const unescaped = trimmed
-            .slice(1, -1)
-            .replace(/\\\\/g, "\\")
-            .replace(/\\"/g, '"')
-            .replace(/\\'/g, "'");
-          return JSON.parse(unescaped);
+          const unescaped = trimmed.slice(1, -1).replace(/\\\\/g, '\\').replace(/\\"/g, '"').replace(/\\'/g, "'")
+          return JSON.parse(unescaped)
         } catch {
           // All strategies for quoted strings failed, continue to final error
         }
@@ -96,9 +86,9 @@ export function parseRobustJSON(input: string | unknown): unknown {
     }
 
     // Strategy 4: Try parsing if it looks like JSON but without outer quotes
-    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
       try {
-        return JSON.parse(trimmed);
+        return JSON.parse(trimmed)
       } catch {
         // Fall through to final error
       }
@@ -107,7 +97,7 @@ export function parseRobustJSON(input: string | unknown): unknown {
     // All strategies failed
     throw new Error(
       `Failed to parse JSON. Original error: ${firstError instanceof Error ? firstError.message : String(firstError)}. Input preview: ${trimmed.substring(0, 100)}...`,
-    );
+    )
   }
 }
 
@@ -122,13 +112,10 @@ export function parseRobustJSON(input: string | unknown): unknown {
  * parseRobustJSONSafe('{"foo": "bar"}', {}) // Returns { foo: "bar" }
  * parseRobustJSONSafe('invalid json', {}) // Returns {}
  */
-export function parseRobustJSONSafe<T = unknown>(
-  input: string | unknown,
-  defaultValue: T,
-): T | unknown {
+export function parseRobustJSONSafe<T = unknown>(input: string | unknown, defaultValue: T): T | unknown {
   try {
-    return parseRobustJSON(input);
+    return parseRobustJSON(input)
   } catch {
-    return defaultValue;
+    return defaultValue
   }
 }

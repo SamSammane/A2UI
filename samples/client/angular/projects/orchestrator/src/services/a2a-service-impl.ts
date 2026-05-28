@@ -22,7 +22,6 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class A2aServiceImpl implements A2aService {
-
   async sendMessage(parts: Part[], signal?: AbortSignal): Promise<SendMessageSuccessResponse> {
     const response = await fetch('/a2a', {
       body: JSON.stringify({ parts: parts }),
@@ -44,7 +43,7 @@ export class A2aServiceImpl implements A2aService {
     if (!response.ok) {
       throw new Error('Failed to fetch agent card');
     }
-    const card = await response.json() as AgentCard;
+    const card = (await response.json()) as AgentCard;
     return card;
   }
 }

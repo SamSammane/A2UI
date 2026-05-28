@@ -14,77 +14,68 @@
  * limitations under the License.
  */
 
-"use client";
+'use client'
 
-import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { v4 as uuidv4 } from "uuid";
-import {
-  useAgent,
-  useCopilotKit,
-  useFrontendTool,
-} from "@copilotkit/react-core/v2";
-import { z } from "zod";
-import { WidgetInput } from "./widget-input";
-import { useWidgets } from "@/contexts/widgets-context";
-import type { Widget } from "@/types/widget";
-import type { ComponentInstance } from "@copilotkit/a2ui-renderer";
-import { parseRobustJSON } from "@/lib/json-parser";
+import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { v4 as uuidv4 } from 'uuid'
+import { useAgent, useCopilotKit, useFrontendTool } from '@copilotkit/react-core/v2'
+import { z } from 'zod'
+import { WidgetInput } from './widget-input'
+import { useWidgets } from '@/contexts/widgets-context'
+import type { Widget } from '@/types/widget'
+import type { ComponentInstance } from '@copilotkit/a2ui-renderer'
+import { parseRobustJSON } from '@/lib/json-parser'
 
 const DEFAULT_COMPONENTS: ComponentInstance[] = [
   {
-    id: "root",
+    id: 'root',
     component: {
       Card: {
-        child: "content",
+        child: 'content',
       },
     },
   },
   {
-    id: "content",
+    id: 'content',
     component: {
       Text: {
-        text: { path: "/title" },
+        text: { path: '/title' },
       },
     },
   },
-];
+]
 
-const DEFAULT_DATA = { title: "Hello World" };
+const DEFAULT_DATA = { title: 'Hello World' }
 
 export function CreateWidget() {
-  const router = useRouter();
-  const { addWidget } = useWidgets();
-  const { agent } = useAgent();
-  const { copilotkit } = useCopilotKit();
+  const router = useRouter()
+  const { addWidget } = useWidgets()
+  const { agent } = useAgent()
+  const { copilotkit } = useCopilotKit()
 
-  const [inputValue, setInputValue] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [dotCount, setDotCount] = useState(1);
+  const [inputValue, setInputValue] = useState('')
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [dotCount, setDotCount] = useState(1)
 
   // Refs to capture tool results
-  const generatedName = useRef<string | null>(null);
-  const generatedComponents = useRef<ComponentInstance[] | null>(null);
-  const generatedData = useRef<Record<string, unknown> | null>(null);
+  const generatedName = useRef<string | null>(null)
+  const generatedComponents = useRef<ComponentInstance[] | null>(null)
+  const generatedData = useRef<Record<string, unknown> | null>(null)
 
   // Frontend tool for creating new widgets - captures AI output
   useFrontendTool({
-    name: "editWidget",
-    description:
-      "Create a new widget with the specified name, data, and components.",
+    name: 'editWidget',
+    description: 'Create a new widget with the specified name, data, and components.',
     parameters: z.object({
       name: z
         .string()
-        .describe(
-          'A short descriptive name for the widget (e.g. "User Profile Card", "Weather Widget").',
-        ),
-      data: z.string().describe("The data object for the widget in JSON."),
-      components: z
-        .string()
-        .describe("The components array for the widget in JSON."),
+        .describe('A short descriptive name for the widget (e.g. "User Profile Card", "Weather Widget").'),
+      data: z.string().describe('The data object for the widget in JSON.'),
+      components: z.string().describe('The components array for the widget in JSON.'),
     }),
     render: ({ args, status }) => {
-      const isGenerating = status !== "complete";
+      const isGenerating = status !== 'complete'
 
       return (
         <div className="w-full">
@@ -95,28 +86,16 @@ export function CreateWidget() {
               transition-all shadow-sm border text-foreground
               ${
                 isGenerating
-                  ? "bg-secondary/50 border-border cursor-wait"
-                  : "bg-primary text-primary-foreground border-primary hover:bg-primary/90 cursor-pointer hover:shadow-md"
+                  ? 'bg-secondary/50 border-border cursor-wait'
+                  : 'bg-primary text-primary-foreground border-primary hover:bg-primary/90 cursor-pointer hover:shadow-md'
               }
             `}
             disabled={isGenerating}
           >
             <span className="flex items-center gap-2 text-foreground">
               {isGenerating && (
-                <svg
-                  className="animate-spin size-5"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
+                <svg className="animate-spin size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path
                     className="opacity-75"
                     fill="currentColor"
@@ -127,17 +106,11 @@ export function CreateWidget() {
               <span>
                 {isGenerating ? (
                   <>
-                    Creating:{" "}
-                    <span className="font-semibold">
-                      {args?.name || "Widget"}
-                    </span>
+                    Creating: <span className="font-semibold">{args?.name || 'Widget'}</span>
                   </>
                 ) : (
                   <>
-                    Created:{" "}
-                    <span className="font-semibold">
-                      {args?.name || "Widget"}
-                    </span>
+                    Created: <span className="font-semibold">{args?.name || 'Widget'}</span>
                   </>
                 )}
               </span>
@@ -158,133 +131,117 @@ export function CreateWidget() {
             )}
           </button>
         </div>
-      );
+      )
     },
     handler: async ({ name, data, components }) => {
       try {
-        generatedName.current = name;
-        generatedData.current = parseRobustJSON(data) as Record<
-          string,
-          unknown
-        >;
-        generatedComponents.current = parseRobustJSON(
-          components,
-        ) as ComponentInstance[];
+        generatedName.current = name
+        generatedData.current = parseRobustJSON(data) as Record<string, unknown>
+        generatedComponents.current = parseRobustJSON(components) as ComponentInstance[]
       } catch (error) {
         return {
           success: false,
           error: `Error parsing JSON: ${error}`,
-        };
+        }
       }
-      return { success: true };
+      return { success: true }
     },
-  });
+  })
 
   const handleCreate = async () => {
-    if (!inputValue.trim() || isGenerating) return;
+    if (!inputValue.trim() || isGenerating) return
 
-    setIsGenerating(true);
+    setIsGenerating(true)
 
     // Reset refs
-    generatedName.current = null;
-    generatedComponents.current = null;
-    generatedData.current = null;
+    generatedName.current = null
+    generatedComponents.current = null
+    generatedData.current = null
 
-    const widgetId = uuidv4();
+    const widgetId = uuidv4()
 
     try {
       // Reset agent for fresh conversation
-      agent.setMessages([]);
-      agent.threadId = widgetId;
+      agent.setMessages([])
+      agent.threadId = widgetId
 
       // Add user message
       agent.addMessage({
         id: crypto.randomUUID(),
-        role: "user",
+        role: 'user',
         content: inputValue,
-      });
+      })
 
       // Run agent (will call editWidget tool)
-      await copilotkit.runAgent({ agent });
+      await copilotkit.runAgent({ agent })
 
       // Create widget with generated content (or defaults if tool wasn't called)
       const newWidget: Widget = {
         id: widgetId,
-        name: generatedName.current ?? "Untitled widget",
+        name: generatedName.current ?? 'Untitled widget',
         createdAt: new Date(),
         updatedAt: new Date(),
-        root: "root",
+        root: 'root',
         components: generatedComponents.current ?? DEFAULT_COMPONENTS,
         dataStates: [
           {
-            name: "default",
+            name: 'default',
             data: generatedData.current ?? DEFAULT_DATA,
           },
         ],
-      };
+      }
 
-      await addWidget(newWidget);
-      router.push(`/widget/${widgetId}`);
+      await addWidget(newWidget)
+      router.push(`/widget/${widgetId}`)
     } catch (error) {
-      console.error("Failed to generate widget:", error);
-      setIsGenerating(false);
+      console.error('Failed to generate widget:', error)
+      setIsGenerating(false)
     }
-  };
+  }
 
   // Animate dots when generating
   useEffect(() => {
     if (!isGenerating) {
-      setDotCount(1);
-      return;
+      setDotCount(1)
+      return
     }
 
     const interval = setInterval(() => {
-      setDotCount((prev) => (prev >= 3 ? 1 : prev + 1));
-    }, 500);
+      setDotCount((prev) => (prev >= 3 ? 1 : prev + 1))
+    }, 500)
 
-    return () => clearInterval(interval);
-  }, [isGenerating]);
+    return () => clearInterval(interval)
+  }, [isGenerating])
 
   const handleStartBlank = async () => {
-    const id = uuidv4();
+    const id = uuidv4()
     const newWidget: Widget = {
       id,
-      name: "Untitled widget",
+      name: 'Untitled widget',
       createdAt: new Date(),
       updatedAt: new Date(),
-      root: "root",
+      root: 'root',
       components: DEFAULT_COMPONENTS,
       dataStates: [
         {
-          name: "default",
+          name: 'default',
           data: DEFAULT_DATA,
         },
       ],
-    };
-    await addWidget(newWidget);
-    router.push(`/widget/${id}`);
-  };
+    }
+    await addWidget(newWidget)
+    router.push(`/widget/${id}`)
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-4 px-4">
-      <h1 className="text-4xl font-extralight tracking-tight">
-        What would you like to build?
-      </h1>
-      <WidgetInput
-        value={inputValue}
-        onChange={setInputValue}
-        onSubmit={handleCreate}
-        disabled={isGenerating}
-      />
-      <span className="text-xs text-muted-foreground">
-        Powered by 🪁 CopilotKit
-      </span>
+      <h1 className="text-4xl font-extralight tracking-tight">What would you like to build?</h1>
+      <WidgetInput value={inputValue} onChange={setInputValue} onSubmit={handleCreate} disabled={isGenerating} />
+      <span className="text-xs text-muted-foreground">Powered by 🪁 CopilotKit</span>
       {isGenerating ? (
         <span className="mt-4 text-lg text-muted-foreground">
           Generating widget
-          <span className="inline-block w-[0.75rem] text-left">
-            {".".repeat(dotCount)}
-          </span>
+          <span className="inline-block w-[0.75rem] text-left">{'.'.repeat(dotCount)}</span>
         </span>
       ) : (
         <button
@@ -295,5 +252,5 @@ export function CreateWidget() {
         </button>
       )}
     </div>
-  );
+  )
 }

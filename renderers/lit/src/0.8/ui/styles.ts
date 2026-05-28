@@ -14,21 +14,21 @@
  * limitations under the License.
  */
 
-import type { CSSResultGroup } from "lit";
-import * as Styles from "@a2ui/web_core/styles/index";
+import type { CSSResultGroup } from 'lit'
+import * as Styles from '@a2ui/web_core/styles/index'
 
 const buildStructuralStyles = (): CSSResultGroup => {
-  if (typeof window === "undefined") {
-    return [];
+  if (typeof window === 'undefined') {
+    return []
   }
 
   try {
-    const styleSheet = new CSSStyleSheet();
-    styleSheet.replaceSync(Styles.structuralStyles);
-    return styleSheet;
+    const styleSheet = new CSSStyleSheet()
+    styleSheet.replaceSync(Styles.structuralStyles)
+    return styleSheet
   } catch (e) {
-    throw new Error("Failed to construct structural styles.", { cause: e });
+    throw new Error('Failed to construct structural styles.', { cause: e })
   }
-};
+}
 
-export const structuralStyles = buildStructuralStyles();
+export const structuralStyles = buildStructuralStyles()

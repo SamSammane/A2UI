@@ -57,4 +57,4 @@ export const icons = `
         "ROND" 100;
     }
   }
-`;
+`

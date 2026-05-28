@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-import { DynamicValue } from "../../schema/common-types.js";
-import { A2uiExpressionError } from "../../errors.js";
+import { DynamicValue } from '../../schema/common-types.js'
+import { A2uiExpressionError } from '../../errors.js'
 
 export class ExpressionParser {
-  private static readonly MAX_DEPTH = 10;
+  private static readonly MAX_DEPTH = 10
 
   /**
    * Parses an input string into an array of DynamicValues.
@@ -26,296 +26,271 @@ export class ExpressionParser {
    */
   public parse(input: string, depth = 0): DynamicValue[] {
     if (depth > ExpressionParser.MAX_DEPTH) {
-      throw new A2uiExpressionError("Max recursion depth reached in parse");
+      throw new A2uiExpressionError('Max recursion depth reached in parse')
     }
-    if (!input || !input.includes("${")) {
-      return [input];
+    if (!input || !input.includes('${')) {
+      return [input]
     }
 
-    const parts: DynamicValue[] = [];
-    const scanner = new Scanner(input);
+    const parts: DynamicValue[] = []
+    const scanner = new Scanner(input)
 
     while (!scanner.isAtEnd()) {
-      if (scanner.matches("${")) {
-        scanner.advance(2);
-        const content = this.extractInterpolationContent(scanner);
-        const parsed = this.parseExpression(content, depth + 1);
+      if (scanner.matches('${')) {
+        scanner.advance(2)
+        const content = this.extractInterpolationContent(scanner)
+        const parsed = this.parseExpression(content, depth + 1)
         if (parsed !== null) {
-          parts.push(parsed);
+          parts.push(parsed)
         }
-      } else if (
-        scanner.peek() === "\\" &&
-        scanner.peek(1) === "$" &&
-        scanner.peek(2) === "{"
-      ) {
-        scanner.advance();
-        parts.push("${");
-        scanner.advance(2);
+      } else if (scanner.peek() === '\\' && scanner.peek(1) === '$' && scanner.peek(2) === '{') {
+        scanner.advance()
+        parts.push('${')
+        scanner.advance(2)
       } else {
-        const start = scanner.pos;
+        const start = scanner.pos
         while (!scanner.isAtEnd()) {
-          if (scanner.matches("${")) {
-            break;
+          if (scanner.matches('${')) {
+            break
           }
-          if (
-            scanner.peek() === "\\" &&
-            scanner.peek(1) === "$" &&
-            scanner.peek(2) === "{"
-          ) {
-            break;
+          if (scanner.peek() === '\\' && scanner.peek(1) === '$' && scanner.peek(2) === '{') {
+            break
           }
-          scanner.advance();
+          scanner.advance()
         }
-        parts.push(scanner.input.substring(start, scanner.pos));
+        parts.push(scanner.input.substring(start, scanner.pos))
       }
     }
-    return parts.filter((p) => p !== null && p !== "") as DynamicValue[];
+    return parts.filter((p) => p !== null && p !== '') as DynamicValue[]
   }
 
   private extractInterpolationContent(scanner: Scanner): string {
-    const start = scanner.pos;
-    let braceBalance = 1;
+    const start = scanner.pos
+    let braceBalance = 1
 
     while (!scanner.isAtEnd() && braceBalance > 0) {
-      const char = scanner.advance();
-      if (char === "{") {
-        braceBalance++;
-      } else if (char === "}") {
-        braceBalance--;
+      const char = scanner.advance()
+      if (char === '{') {
+        braceBalance++
+      } else if (char === '}') {
+        braceBalance--
       } else if (char === "'" || char === '"') {
-        const quote = char;
+        const quote = char
         while (!scanner.isAtEnd()) {
-          const c = scanner.advance();
-          if (c === "\\") {
-            scanner.advance();
+          const c = scanner.advance()
+          if (c === '\\') {
+            scanner.advance()
           } else if (c === quote) {
-            break;
+            break
           }
         }
       }
     }
 
     if (braceBalance > 0) {
-      throw new A2uiExpressionError("Unclosed interpolation: missing '}'");
+      throw new A2uiExpressionError("Unclosed interpolation: missing '}'")
     }
 
-    return scanner.input.substring(start, scanner.pos - 1);
+    return scanner.input.substring(start, scanner.pos - 1)
   }
 
   /**
    * Parses a single expression string into a DynamicValue.
    */
   public parseExpression(expr: string, depth = 0): DynamicValue {
-    expr = expr.trim();
-    if (!expr) return "";
+    expr = expr.trim()
+    if (!expr) return ''
 
-    const scanner = new Scanner(expr);
-    const result = this.parseExpressionInternal(scanner, depth);
+    const scanner = new Scanner(expr)
+    const result = this.parseExpressionInternal(scanner, depth)
     if (!scanner.isAtEnd()) {
       throw new A2uiExpressionError(
-        `Unexpected characters at end of expression: '${scanner.input.substring(
-          scanner.pos,
-        )}'`,
-      );
+        `Unexpected characters at end of expression: '${scanner.input.substring(scanner.pos)}'`,
+      )
     }
-    return result;
+    return result
   }
 
-  private parseExpressionInternal(
-    scanner: Scanner,
-    depth: number,
-  ): DynamicValue {
-    scanner.skipWhitespace();
-    if (scanner.isAtEnd()) return "";
+  private parseExpressionInternal(scanner: Scanner, depth: number): DynamicValue {
+    scanner.skipWhitespace()
+    if (scanner.isAtEnd()) return ''
 
     // 0. Nested Interpolation (Block)
-    if (scanner.matches("${")) {
-      scanner.advance(2);
-      const content = this.extractInterpolationContent(scanner);
-      return this.parseExpression(content, depth + 1);
+    if (scanner.matches('${')) {
+      scanner.advance(2)
+      const content = this.extractInterpolationContent(scanner)
+      return this.parseExpression(content, depth + 1)
     }
 
     // 1. Literals
     if (scanner.matchesString("'") || scanner.matchesString('"')) {
-      return this.parseStringLiteral(scanner);
+      return this.parseStringLiteral(scanner)
     }
     if (this.isDigit(scanner.peek())) {
-      return this.parseNumberLiteral(scanner);
+      return this.parseNumberLiteral(scanner)
     }
-    if (scanner.matchesKeyword("true")) return true;
-    if (scanner.matchesKeyword("false")) return false;
-    if (scanner.matchesKeyword("null")) return "";
+    if (scanner.matchesKeyword('true')) return true
+    if (scanner.matchesKeyword('false')) return false
+    if (scanner.matchesKeyword('null')) return ''
 
     // 2. Identifiers (Function calls or Path starts)
-    const token = this.scanPathOrIdentifier(scanner);
-    scanner.skipWhitespace();
+    const token = this.scanPathOrIdentifier(scanner)
+    scanner.skipWhitespace()
 
-    if (scanner.peek() === "(") {
-      return this.parseFunctionCall(token, scanner, depth);
+    if (scanner.peek() === '(') {
+      return this.parseFunctionCall(token, scanner, depth)
     } else {
       if (!token) {
-        return "";
+        return ''
       }
-      return { path: token };
+      return { path: token }
     }
   }
 
   private scanPathOrIdentifier(scanner: Scanner): string {
-    const start = scanner.pos;
+    const start = scanner.pos
     while (!scanner.isAtEnd()) {
-      const c = scanner.peek();
-      if (this.isAlnum(c) || c === "/" || c === "." || c === "_" || c === "-") {
-        scanner.advance();
+      const c = scanner.peek()
+      if (this.isAlnum(c) || c === '/' || c === '.' || c === '_' || c === '-') {
+        scanner.advance()
       } else {
-        break;
+        break
       }
     }
-    return scanner.input.substring(start, scanner.pos);
+    return scanner.input.substring(start, scanner.pos)
   }
 
   private parseFunctionCall(
     funcName: string,
     scanner: Scanner,
     depth: number,
-  ): { call: string; args: Record<string, any>; returnType: "any" } {
-    scanner.match("(");
-    scanner.skipWhitespace();
+  ): { call: string; args: Record<string, any>; returnType: 'any' } {
+    scanner.match('(')
+    scanner.skipWhitespace()
 
-    const args: Record<string, any> = {};
+    const args: Record<string, any> = {}
 
-    while (!scanner.isAtEnd() && scanner.peek() !== ")") {
-      const argName = this.scanIdentifier(scanner);
-      scanner.skipWhitespace();
-      if (!scanner.match(":")) {
-        throw new A2uiExpressionError(
-          `Expected ':' after argument name '${argName}' in function '${funcName}'`,
-        );
+    while (!scanner.isAtEnd() && scanner.peek() !== ')') {
+      const argName = this.scanIdentifier(scanner)
+      scanner.skipWhitespace()
+      if (!scanner.match(':')) {
+        throw new A2uiExpressionError(`Expected ':' after argument name '${argName}' in function '${funcName}'`)
       }
-      scanner.skipWhitespace();
+      scanner.skipWhitespace()
 
-      args[argName] = this.parseExpressionInternal(scanner, depth);
+      args[argName] = this.parseExpressionInternal(scanner, depth)
 
-      scanner.skipWhitespace();
-      if (scanner.peek() === ",") {
-        scanner.advance();
-        scanner.skipWhitespace();
+      scanner.skipWhitespace()
+      if (scanner.peek() === ',') {
+        scanner.advance()
+        scanner.skipWhitespace()
       }
     }
 
-    if (!scanner.match(")")) {
-      throw new A2uiExpressionError(
-        `Expected ')' after function arguments for '${funcName}'`,
-      );
+    if (!scanner.match(')')) {
+      throw new A2uiExpressionError(`Expected ')' after function arguments for '${funcName}'`)
     }
 
-    return { call: funcName, args, returnType: "any" };
+    return { call: funcName, args, returnType: 'any' }
   }
 
   private scanIdentifier(scanner: Scanner): string {
-    const start = scanner.pos;
-    while (
-      !scanner.isAtEnd() &&
-      (this.isAlnum(scanner.peek()) || scanner.peek() === "_")
-    ) {
-      scanner.advance();
+    const start = scanner.pos
+    while (!scanner.isAtEnd() && (this.isAlnum(scanner.peek()) || scanner.peek() === '_')) {
+      scanner.advance()
     }
-    return scanner.input.substring(start, scanner.pos);
+    return scanner.input.substring(start, scanner.pos)
   }
 
   private parseStringLiteral(scanner: Scanner): string {
-    const quote = scanner.advance();
-    let result = "";
+    const quote = scanner.advance()
+    let result = ''
     while (!scanner.isAtEnd()) {
-      const c = scanner.advance();
-      if (c === "\\") {
-        const next = scanner.advance();
-        if (next === "n") result += "\n";
-        else if (next === "t") result += "\t";
-        else if (next === "r") result += "\r";
-        else result += next;
+      const c = scanner.advance()
+      if (c === '\\') {
+        const next = scanner.advance()
+        if (next === 'n') result += '\n'
+        else if (next === 't') result += '\t'
+        else if (next === 'r') result += '\r'
+        else result += next
       } else if (c === quote) {
-        break;
+        break
       } else {
-        result += c;
+        result += c
       }
     }
-    return result;
+    return result
   }
 
   private parseNumberLiteral(scanner: Scanner): number {
-    const start = scanner.pos;
-    while (
-      !scanner.isAtEnd() &&
-      (this.isDigit(scanner.peek()) || scanner.peek() === ".")
-    ) {
-      scanner.advance();
+    const start = scanner.pos
+    while (!scanner.isAtEnd() && (this.isDigit(scanner.peek()) || scanner.peek() === '.')) {
+      scanner.advance()
     }
-    return Number(scanner.input.substring(start, scanner.pos));
+    return Number(scanner.input.substring(start, scanner.pos))
   }
 
   private isAlnum(c: string): boolean {
-    return (
-      (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9")
-    );
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
   }
 
   private isDigit(c: string): boolean {
-    return c >= "0" && c <= "9";
+    return c >= '0' && c <= '9'
   }
 }
 
 class Scanner {
-  pos = 0;
+  pos = 0
   constructor(public input: string) {}
 
   isAtEnd(): boolean {
-    return this.pos >= this.input.length;
+    return this.pos >= this.input.length
   }
 
   peek(offset = 0): string {
-    if (this.pos + offset >= this.input.length) return "\0";
-    return this.input[this.pos + offset];
+    if (this.pos + offset >= this.input.length) return '\0'
+    return this.input[this.pos + offset]
   }
 
   advance(count = 1): string {
-    const char = this.input.substring(this.pos, this.pos + count);
-    this.pos += count;
-    return char;
+    const char = this.input.substring(this.pos, this.pos + count)
+    this.pos += count
+    return char
   }
 
   match(expected: string): boolean {
     if (this.peek() === expected) {
-      this.advance();
-      return true;
+      this.advance()
+      return true
     }
-    return false;
+    return false
   }
 
   matches(expected: string): boolean {
     if (this.input.startsWith(expected, this.pos)) {
-      return true;
+      return true
     }
-    return false;
+    return false
   }
 
   matchesString(expected: string): boolean {
-    return this.peek() === expected;
+    return this.peek() === expected
   }
 
   matchesKeyword(keyword: string): boolean {
     if (this.input.startsWith(keyword, this.pos)) {
-      const next = this.peek(keyword.length);
+      const next = this.peek(keyword.length)
       if (!/[a-zA-Z0-9_]/.test(next)) {
-        this.advance(keyword.length);
-        return true;
+        this.advance(keyword.length)
+        return true
       }
     }
-    return false;
+    return false
   }
 
   skipWhitespace() {
     while (!this.isAtEnd() && /\s/.test(this.peek())) {
-      this.advance();
+      this.advance()
     }
   }
 }

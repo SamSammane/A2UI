@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 29. Countdown Timer
 export const COUNTDOWN_TIMER_WIDGET: Widget = {
@@ -164,6 +164,6 @@ export const COUNTDOWN_TIMER_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const COUNTDOWN_TIMER_GALLERY = { widget: COUNTDOWN_TIMER_WIDGET, height: 220 };
+export const COUNTDOWN_TIMER_GALLERY = { widget: COUNTDOWN_TIMER_WIDGET, height: 220 }

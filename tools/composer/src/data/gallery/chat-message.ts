@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const CHAT_MESSAGE_WIDGET: Widget = {
   id: 'gallery-chat-message',
@@ -239,6 +239,6 @@ export const CHAT_MESSAGE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const CHAT_MESSAGE_GALLERY = { widget: CHAT_MESSAGE_WIDGET, height: 300 };
+export const CHAT_MESSAGE_GALLERY = { widget: CHAT_MESSAGE_WIDGET, height: 300 }

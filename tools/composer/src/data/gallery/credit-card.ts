@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 23. Credit Card Display
 export const CREDIT_CARD_WIDGET: Widget = {
@@ -152,6 +152,6 @@ export const CREDIT_CARD_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const CREDIT_CARD_GALLERY = { widget: CREDIT_CARD_WIDGET, height: 200 };
+export const CREDIT_CARD_GALLERY = { widget: CREDIT_CARD_WIDGET, height: 200 }

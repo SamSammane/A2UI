@@ -149,8 +149,8 @@ export const type = `
   ${new Array(9)
     .fill(0)
     .map((_, idx) => {
-      const weight = (idx + 1) * 100;
-      return `.typography-w-${weight} { font-weight: ${weight}; }`;
+      const weight = (idx + 1) * 100
+      return `.typography-w-${weight} { font-weight: ${weight}; }`
     })
-    .join("\n")}
-`;
+    .join('\n')}
+`

@@ -14,19 +14,19 @@
  * limitations under the License.
  */
 
-import { EventEmitter, EventSource } from "../common/events.js";
+import { EventEmitter, EventSource } from '../common/events.js'
 
 /**
  * Represents the state model for an individual UI component.
  */
 export class ComponentModel {
-  private _properties: Record<string, any>;
-  private readonly _onUpdated = new EventEmitter<ComponentModel>();
+  private _properties: Record<string, any>
+  private readonly _onUpdated = new EventEmitter<ComponentModel>()
 
   /**
    * Fires whenever the component's properties are updated.
    */
-  readonly onUpdated: EventSource<ComponentModel> = this._onUpdated;
+  readonly onUpdated: EventSource<ComponentModel> = this._onUpdated
 
   /**
    * Creates a new component model.
@@ -40,26 +40,26 @@ export class ComponentModel {
     readonly type: string,
     initialProperties: Record<string, any>,
   ) {
-    this._properties = initialProperties;
+    this._properties = initialProperties
   }
 
   /**
    * The current properties of the component.
    */
   get properties(): Record<string, any> {
-    return this._properties;
+    return this._properties
   }
 
   set properties(newProperties: Record<string, any>) {
-    this._properties = newProperties;
-    this._onUpdated.emit(this);
+    this._properties = newProperties
+    this._onUpdated.emit(this)
   }
 
   /**
    * Disposes of the component and its resources.
    */
   dispose(): void {
-    this._onUpdated.dispose();
+    this._onUpdated.dispose()
   }
 
   /**
@@ -70,6 +70,6 @@ export class ComponentModel {
       id: this.id,
       type: this.type,
       ...this._properties,
-    };
+    }
   }
 }

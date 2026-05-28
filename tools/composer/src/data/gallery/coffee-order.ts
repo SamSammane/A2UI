@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const COFFEE_ORDER_WIDGET: Widget = {
   id: 'gallery-coffee-order',
@@ -320,6 +320,6 @@ export const COFFEE_ORDER_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const COFFEE_ORDER_GALLERY = { widget: COFFEE_ORDER_WIDGET, height: 380 };
+export const COFFEE_ORDER_GALLERY = { widget: COFFEE_ORDER_WIDGET, height: 380 }

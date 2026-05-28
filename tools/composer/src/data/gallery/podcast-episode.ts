@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 27. Podcast Episode
 export const PODCAST_EPISODE_WIDGET: Widget = {
@@ -147,6 +147,6 @@ export const PODCAST_EPISODE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const PODCAST_EPISODE_GALLERY = { widget: PODCAST_EPISODE_WIDGET, height: 260 };
+export const PODCAST_EPISODE_GALLERY = { widget: PODCAST_EPISODE_WIDGET, height: 260 }

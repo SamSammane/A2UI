@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type { Types } from '@a2ui/react';
+import type { Types } from '@a2ui/react'
 
 /**
  * Mock A2UI messages for the restaurant finder demo.
@@ -63,7 +63,7 @@ const restaurantData = [
     infoLink: '[More Info](https://hwayuannyc.com/)',
     address: '40 E Broadway, New York, NY 10002',
   },
-];
+]
 
 /**
  * Creates mock messages for a restaurant list display.
@@ -207,7 +207,7 @@ export function createRestaurantListMessages(): Types.ServerToClientMessage[] {
         ],
       },
     },
-  ];
+  ]
 }
 
 /**
@@ -217,7 +217,7 @@ export function createRestaurantListMessages(): Types.ServerToClientMessage[] {
 export function createBookingFormMessages(
   restaurantName: string,
   imageUrl: string,
-  address: string
+  address: string,
 ): Types.ServerToClientMessage[] {
   return [
     {
@@ -332,7 +332,7 @@ export function createBookingFormMessages(
         ],
       },
     },
-  ];
+  ]
 }
 
 /**
@@ -344,7 +344,7 @@ export function createConfirmationMessages(
   partySize: string,
   reservationTime: string,
   dietary: string,
-  imageUrl: string
+  imageUrl: string,
 ): Types.ServerToClientMessage[] {
   return [
     {
@@ -424,13 +424,11 @@ export function createConfirmationMessages(
           },
           {
             key: 'dietaryRequirements',
-            valueString: dietary
-              ? `Dietary Requirements: ${dietary}`
-              : 'No dietary requirements specified',
+            valueString: dietary ? `Dietary Requirements: ${dietary}` : 'No dietary requirements specified',
           },
           { key: 'imageUrl', valueString: imageUrl },
         ],
       },
     },
-  ];
+  ]
 }

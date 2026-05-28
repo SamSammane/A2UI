@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const LOGIN_FORM_WIDGET: Widget = {
   id: 'gallery-login-form',
@@ -36,7 +36,9 @@ export const LOGIN_FORM_WIDGET: Widget = {
       id: 'main-column',
       component: {
         Column: {
-          children: { explicitList: ['header', 'email-field', 'password-field', 'login-btn', 'divider', 'signup-text'] },
+          children: {
+            explicitList: ['header', 'email-field', 'password-field', 'login-btn', 'divider', 'signup-text'],
+          },
           gap: 'medium',
         },
       },
@@ -166,9 +168,9 @@ export const LOGIN_FORM_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const LOGIN_FORM_GALLERY = {
   widget: LOGIN_FORM_WIDGET,
   height: 320,
-};
+}

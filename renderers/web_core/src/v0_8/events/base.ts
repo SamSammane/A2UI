@@ -20,5 +20,5 @@
  * that matches the event name.
  */
 export interface BaseEventDetail<EventType extends string> {
-  readonly eventType: EventType;
+  readonly eventType: EventType
 }

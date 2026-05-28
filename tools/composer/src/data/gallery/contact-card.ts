@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 26. Contact Card
 export const CONTACT_CARD_WIDGET: Widget = {
@@ -225,6 +225,6 @@ export const CONTACT_CARD_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const CONTACT_CARD_GALLERY = { widget: CONTACT_CARD_WIDGET, height: 320 };
+export const CONTACT_CARD_GALLERY = { widget: CONTACT_CARD_WIDGET, height: 320 }

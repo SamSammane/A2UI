@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 24. Step Counter
 export const STEP_COUNTER_WIDGET: Widget = {
@@ -169,6 +169,6 @@ export const STEP_COUNTER_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const STEP_COUNTER_GALLERY = { widget: STEP_COUNTER_WIDGET, height: 240 };
+export const STEP_COUNTER_GALLERY = { widget: STEP_COUNTER_WIDGET, height: 240 }

@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-import React, { useEffect, useState } from 'react';
-import { useA2UI, A2UIRenderer } from '@a2ui/react';
-import type { Types } from '@a2ui/lit/0.8';
-import { allFixtures, type FixtureName, type ComponentFixture } from '../../fixtures';
+import React, {useEffect, useState} from 'react';
+import {useA2UI, A2UIRenderer} from '@a2ui/react';
+import type {Types} from '@a2ui/lit/0.8';
+import {allFixtures, type FixtureName, type ComponentFixture} from '../../fixtures';
 
 /**
  * Convert a value to a ValueMap entry.
@@ -25,18 +25,18 @@ import { allFixtures, type FixtureName, type ComponentFixture } from '../../fixt
  */
 function toValueMap(key: string, value: unknown): Types.ValueMap {
   if (typeof value === 'boolean') {
-    return { key, valueBoolean: value };
+    return {key, valueBoolean: value};
   } else if (typeof value === 'string') {
-    return { key, valueString: value };
+    return {key, valueString: value};
   } else if (typeof value === 'number') {
-    return { key, valueNumber: value };
+    return {key, valueNumber: value};
   } else if (typeof value === 'object' && value !== null) {
     return {
       key,
       valueMap: Object.entries(value).map(([k, v]) => toValueMap(k, v)),
     };
   }
-  return { key, valueString: String(value) };
+  return {key, valueString: String(value)};
 }
 
 /**
@@ -116,7 +116,7 @@ function fixtureToMessages(
 }
 
 export function FixturePage() {
-  const { processMessages } = useA2UI();
+  const {processMessages} = useA2UI();
   const [fixtureName, setFixtureName] = useState<FixtureName | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -164,7 +164,9 @@ export function FixturePage() {
             </li>
           ))}
         </ul>
-        <p>Current theme: <strong>{currentTheme}</strong></p>
+        <p>
+          Current theme: <strong>{currentTheme}</strong>
+        </p>
       </div>
     );
   }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const WEATHER_CURRENT_WIDGET: Widget = {
   id: 'gallery-weather-current',
@@ -252,9 +252,9 @@ export const WEATHER_CURRENT_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const WEATHER_CURRENT_GALLERY = {
   widget: WEATHER_CURRENT_WIDGET,
   height: 240,
-};
+}

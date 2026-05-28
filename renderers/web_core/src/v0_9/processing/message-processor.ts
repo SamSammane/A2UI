@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-import { SurfaceModel, ActionListener } from "../state/surface-model.js";
-import { Catalog, ComponentApi } from "../catalog/types.js";
-import { SurfaceGroupModel } from "../state/surface-group-model.js";
-import { ComponentModel } from "../state/component-model.js";
-import { Subscription } from "../common/events.js";
+import { SurfaceModel, ActionListener } from '../state/surface-model.js'
+import { Catalog, ComponentApi } from '../catalog/types.js'
+import { SurfaceGroupModel } from '../state/surface-group-model.js'
+import { ComponentModel } from '../state/component-model.js'
+import { Subscription } from '../common/events.js'
 
 import {
   A2uiMessage,
@@ -26,15 +26,15 @@ import {
   UpdateComponentsMessage,
   UpdateDataModelMessage,
   DeleteSurfaceMessage,
-} from "../schema/server-to-client.js";
-import { A2uiStateError, A2uiValidationError } from "../errors.js";
+} from '../schema/server-to-client.js'
+import { A2uiStateError, A2uiValidationError } from '../errors.js'
 
 /**
  * The central processor for A2UI messages.
  * @template T The concrete type of the ComponentApi.
  */
 export class MessageProcessor<T extends ComponentApi> {
-  readonly model: SurfaceGroupModel<T>;
+  readonly model: SurfaceGroupModel<T>
 
   /**
    * Creates a new message processor.
@@ -46,9 +46,9 @@ export class MessageProcessor<T extends ComponentApi> {
     private catalogs: Catalog<T>[],
     private actionHandler?: ActionListener,
   ) {
-    this.model = new SurfaceGroupModel<T>();
+    this.model = new SurfaceGroupModel<T>()
     if (this.actionHandler) {
-      this.model.onAction.subscribe(this.actionHandler);
+      this.model.onAction.subscribe(this.actionHandler)
     }
   }
 
@@ -56,14 +56,14 @@ export class MessageProcessor<T extends ComponentApi> {
    * Subscribes to surface creation events.
    */
   onSurfaceCreated(handler: (surface: SurfaceModel<T>) => void): Subscription {
-    return this.model.onSurfaceCreated.subscribe(handler);
+    return this.model.onSurfaceCreated.subscribe(handler)
   }
 
   /**
    * Subscribes to surface deletion events.
    */
   onSurfaceDeleted(handler: (id: string) => void): Subscription {
-    return this.model.onSurfaceDeleted.subscribe(handler);
+    return this.model.onSurfaceDeleted.subscribe(handler)
   }
 
   /**
@@ -73,127 +73,112 @@ export class MessageProcessor<T extends ComponentApi> {
    */
   processMessages(messages: A2uiMessage[]): void {
     for (const message of messages) {
-      this.processMessage(message);
+      this.processMessage(message)
     }
   }
 
   private processMessage(message: A2uiMessage): void {
-    const updateTypes = [
-      "createSurface",
-      "updateComponents",
-      "updateDataModel",
-      "deleteSurface",
-    ].filter((k) => k in message);
+    const updateTypes = ['createSurface', 'updateComponents', 'updateDataModel', 'deleteSurface'].filter(
+      (k) => k in message,
+    )
 
     if (updateTypes.length > 1) {
-      throw new A2uiValidationError(
-        `Message contains multiple update types: ${updateTypes.join(", ")}.`,
-      );
+      throw new A2uiValidationError(`Message contains multiple update types: ${updateTypes.join(', ')}.`)
     }
 
-    if ("createSurface" in message) {
-      this.processCreateSurfaceMessage(message);
-      return;
+    if ('createSurface' in message) {
+      this.processCreateSurfaceMessage(message)
+      return
     }
 
-    if ("deleteSurface" in message) {
-      this.processDeleteSurfaceMessage(message);
-      return;
+    if ('deleteSurface' in message) {
+      this.processDeleteSurfaceMessage(message)
+      return
     }
 
-    if ("updateComponents" in message) {
-      this.processUpdateComponentsMessage(message);
-      return;
+    if ('updateComponents' in message) {
+      this.processUpdateComponentsMessage(message)
+      return
     }
 
-    if ("updateDataModel" in message) {
-      this.processUpdateDataModelMessage(message);
-      return;
+    if ('updateDataModel' in message) {
+      this.processUpdateDataModelMessage(message)
+      return
     }
   }
 
   private processCreateSurfaceMessage(message: CreateSurfaceMessage): void {
-    const payload = message.createSurface;
-    const { surfaceId, catalogId, theme } = payload;
+    const payload = message.createSurface
+    const { surfaceId, catalogId, theme } = payload
 
     // Find catalog
-    const catalog = this.catalogs.find((c) => c.id === catalogId);
+    const catalog = this.catalogs.find((c) => c.id === catalogId)
     if (!catalog) {
-      throw new A2uiStateError(`Catalog not found: ${catalogId}`);
+      throw new A2uiStateError(`Catalog not found: ${catalogId}`)
     }
 
     if (this.model.getSurface(surfaceId)) {
-      throw new A2uiStateError(`Surface ${surfaceId} already exists.`);
+      throw new A2uiStateError(`Surface ${surfaceId} already exists.`)
     }
 
-    const surface = new SurfaceModel<T>(surfaceId, catalog, theme);
-    this.model.addSurface(surface);
+    const surface = new SurfaceModel<T>(surfaceId, catalog, theme)
+    this.model.addSurface(surface)
   }
 
   private processDeleteSurfaceMessage(message: DeleteSurfaceMessage): void {
-    const payload = message.deleteSurface;
-    if (!payload.surfaceId) return;
-    this.model.deleteSurface(payload.surfaceId);
+    const payload = message.deleteSurface
+    if (!payload.surfaceId) return
+    this.model.deleteSurface(payload.surfaceId)
   }
 
-  private processUpdateComponentsMessage(
-    message: UpdateComponentsMessage,
-  ): void {
-    const payload = message.updateComponents;
-    if (!payload.surfaceId) return;
+  private processUpdateComponentsMessage(message: UpdateComponentsMessage): void {
+    const payload = message.updateComponents
+    if (!payload.surfaceId) return
 
-    const surface = this.model.getSurface(payload.surfaceId);
+    const surface = this.model.getSurface(payload.surfaceId)
     if (!surface) {
-      throw new A2uiStateError(
-        `Surface not found for message: ${payload.surfaceId}`,
-      );
+      throw new A2uiStateError(`Surface not found for message: ${payload.surfaceId}`)
     }
 
     for (const comp of payload.components) {
-      const { id, component, ...properties } = comp;
+      const { id, component, ...properties } = comp
 
       if (!id) {
-        throw new A2uiValidationError(
-          `Component '${component}' is missing an 'id'.`,
-        );
+        throw new A2uiValidationError(`Component '${component}' is missing an 'id'.`)
       }
 
-      const existing = surface.componentsModel.get(id);
+      const existing = surface.componentsModel.get(id)
       if (existing) {
         if (component && component !== existing.type) {
           // Recreate component if type changes
-          surface.componentsModel.removeComponent(id);
-          const newComponent = new ComponentModel(id, component, properties);
-          surface.componentsModel.addComponent(newComponent);
+          surface.componentsModel.removeComponent(id)
+          const newComponent = new ComponentModel(id, component, properties)
+          surface.componentsModel.addComponent(newComponent)
         } else {
-          existing.properties = properties;
+          existing.properties = properties
         }
       } else {
         if (!component) {
-          throw new A2uiValidationError(
-            `Cannot create component ${id} without a type.`,
-          );
+          throw new A2uiValidationError(`Cannot create component ${id} without a type.`)
         }
-        const newComponent = new ComponentModel(id, component, properties);
-        surface.componentsModel.addComponent(newComponent);
+        const newComponent = new ComponentModel(id, component, properties)
+        surface.componentsModel.addComponent(newComponent)
       }
     }
   }
 
   private processUpdateDataModelMessage(message: UpdateDataModelMessage): void {
-    const payload = message.updateDataModel;
-    if (!payload.surfaceId) return;
+    const payload = message.updateDataModel
+    if (!payload.surfaceId) return
 
-    const surface = this.model.getSurface(payload.surfaceId);
+    const surface = this.model.getSurface(payload.surfaceId)
     if (!surface) {
-      throw new A2uiStateError(
-        `Surface not found for message: ${payload.surfaceId}`,
-      );
+      throw new A2uiStateError(`Surface not found for message: ${payload.surfaceId}`)
     }
 
-    const path = payload.path || "/";
-    const value = payload.value;
-    surface.dataModel.set(path, value);
+    const path = payload.path || '/'
+    const value = payload.value
+    surface.dataModel.set(path, value)
   }
 
   /**
@@ -203,13 +188,13 @@ export class MessageProcessor<T extends ComponentApi> {
    * @param contextPath The base path (optional).
    */
   resolvePath(path: string, contextPath?: string): string {
-    if (path.startsWith("/")) {
-      return path;
+    if (path.startsWith('/')) {
+      return path
     }
     if (contextPath) {
-      const base = contextPath.endsWith("/") ? contextPath : `${contextPath}/`;
-      return `${base}${path}`;
+      const base = contextPath.endsWith('/') ? contextPath : `${contextPath}/`
+      return `${base}${path}`
     }
-    return `/${path}`;
+    return `/${path}`
   }
 }

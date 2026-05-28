@@ -14,45 +14,42 @@
  * limitations under the License.
  */
 
-'use client';
+'use client'
 
-import { useEffect } from 'react';
-import { X, RotateCcw, ExternalLink } from 'lucide-react';
-import { Widget } from '@/types/widget';
-import { Button } from '@/components/ui/button';
-import { A2UIViewer } from '@copilotkit/a2ui-renderer';
-import Editor from '@monaco-editor/react';
+import { useEffect } from 'react'
+import { X, RotateCcw, ExternalLink } from 'lucide-react'
+import { Widget } from '@/types/widget'
+import { Button } from '@/components/ui/button'
+import { A2UIViewer } from '@copilotkit/a2ui-renderer'
+import Editor from '@monaco-editor/react'
 
 interface WidgetPreviewModalProps {
-  widget: Widget;
-  onClose: () => void;
-  onOpenInEditor?: () => void;
+  widget: Widget
+  onClose: () => void
+  onOpenInEditor?: () => void
 }
 
 export function WidgetPreviewModal({ widget, onClose, onOpenInEditor }: WidgetPreviewModalProps) {
   // Get the actual A2UI JSON
-  const componentsJson = JSON.stringify(widget.components, null, 2);
-  const dataJson = JSON.stringify(widget.dataStates?.[0]?.data ?? {}, null, 2);
+  const componentsJson = JSON.stringify(widget.components, null, 2)
+  const dataJson = JSON.stringify(widget.dataStates?.[0]?.data ?? {}, null, 2)
 
   // Get the first data state's data for preview
-  const previewData = widget.dataStates?.[0]?.data ?? {};
+  const previewData = widget.dataStates?.[0]?.data ?? {}
 
   // Close on escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
       <div className="relative flex h-[80vh] w-[90vw] max-w-5xl overflow-hidden rounded-2xl bg-neutral-100 shadow-2xl">
@@ -60,20 +57,12 @@ export function WidgetPreviewModal({ widget, onClose, onOpenInEditor }: WidgetPr
         <div className="flex flex-1 flex-col">
           {/* Header */}
           <div className="flex items-center gap-3 border-b border-border bg-white px-4 h-10 shrink-0">
-            <button
-              className="p-1 rounded-md hover:bg-muted"
-              title="Reset preview"
-            >
+            <button className="p-1 rounded-md hover:bg-muted" title="Reset preview">
               <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
             <span className="text-xs font-medium text-muted-foreground">{widget.name}</span>
             <div className="flex-1" />
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5 h-6 text-xs px-2"
-              onClick={onOpenInEditor}
-            >
+            <Button variant="outline" size="sm" className="gap-1.5 h-6 text-xs px-2" onClick={onOpenInEditor}>
               <ExternalLink className="h-3 w-3" />
               Open in widget editor
             </Button>
@@ -81,11 +70,7 @@ export function WidgetPreviewModal({ widget, onClose, onOpenInEditor }: WidgetPr
 
           {/* Preview area */}
           <div className="flex flex-1 items-center justify-center p-8 bg-muted/30">
-            <A2UIViewer
-              root={widget.root}
-              components={widget.components}
-              data={previewData}
-            />
+            <A2UIViewer root={widget.root} components={widget.components} data={previewData} />
           </div>
         </div>
 
@@ -95,10 +80,7 @@ export function WidgetPreviewModal({ widget, onClose, onOpenInEditor }: WidgetPr
           <div className="flex items-center border-b border-border bg-white px-4 h-10 shrink-0">
             <span className="text-xs font-medium text-muted-foreground">Components</span>
             <div className="flex-1" />
-            <button
-              onClick={onClose}
-              className="p-1 rounded-md hover:bg-muted"
-            >
+            <button onClick={onClose} className="p-1 rounded-md hover:bg-muted">
               <X className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
           </div>
@@ -164,5 +146,5 @@ export function WidgetPreviewModal({ widget, onClose, onOpenInEditor }: WidgetPr
         </div>
       </div>
     </div>
-  );
+  )
 }

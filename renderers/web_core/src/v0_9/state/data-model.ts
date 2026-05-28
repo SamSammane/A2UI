@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-import { Subscription as BaseSubscription } from "../common/events.js";
-import { A2uiDataError } from "../errors.js";
-import { signal, Signal, batch, effect } from "@preact/signals-core";
+import { Subscription as BaseSubscription } from '../common/events.js'
+import { A2uiDataError } from '../errors.js'
+import { signal, Signal, batch, effect } from '@preact/signals-core'
 
 /**
  * Represents a reactive connection to a specific path in the data model.
@@ -25,11 +25,11 @@ export interface DataSubscription<T> extends BaseSubscription {
   /**
    * The current value at the subscribed path.
    */
-  readonly value: T | undefined;
+  readonly value: T | undefined
 }
 
 function isNumeric(value: string): boolean {
-  return /^\d+$/.test(value);
+  return /^\d+$/.test(value)
 }
 
 /**
@@ -37,9 +37,9 @@ function isNumeric(value: string): boolean {
  * It handles JSON Pointer path resolution and subscription management.
  */
 export class DataModel {
-  private data: Record<string, unknown> = {};
-  private readonly signals: Map<string, Signal<any>> = new Map();
-  private readonly subscriptions: Set<() => void> = new Set(); // To track direct subscriptions for dispose
+  private data: Record<string, unknown> = {}
+  private readonly signals: Map<string, Signal<any>> = new Map()
+  private readonly subscriptions: Set<() => void> = new Set() // To track direct subscriptions for dispose
 
   /**
    * Creates a new data model.
@@ -47,18 +47,18 @@ export class DataModel {
    * @param initialData The initial data for the model. Defaults to an empty object.
    */
   constructor(initialData: Record<string, unknown> = {}) {
-    this.data = initialData;
+    this.data = initialData
   }
 
   /**
    * Retrieves a Preact Signal for a specific data path.
    */
   getSignal<T>(path: string): Signal<T | undefined> {
-    const normalizedPath = this.normalizePath(path);
+    const normalizedPath = this.normalizePath(path)
     if (!this.signals.has(normalizedPath)) {
-      this.signals.set(normalizedPath, signal(this.get(normalizedPath)));
+      this.signals.set(normalizedPath, signal(this.get(normalizedPath)))
     }
-    return this.signals.get(normalizedPath) as Signal<T | undefined>;
+    return this.signals.get(normalizedPath) as Signal<T | undefined>
   }
 
   /**
@@ -71,69 +71,55 @@ export class DataModel {
    */
   set(path: string, value: any): this {
     if (path === null || path === undefined) {
-      throw new A2uiDataError("Path cannot be null or undefined.");
-    }
-    
-    if (path === "/" || path === "") {
-      this.data = value;
-      this.notifyAllSignals();
-      return this;
+      throw new A2uiDataError('Path cannot be null or undefined.')
     }
 
-    const segments = this.parsePath(path);
-    const lastSegment = segments.pop()!;
+    if (path === '/' || path === '') {
+      this.data = value
+      this.notifyAllSignals()
+      return this
+    }
 
-    let current: any = this.data;
+    const segments = this.parsePath(path)
+    const lastSegment = segments.pop()!
+
+    let current: any = this.data
     for (let i = 0; i < segments.length; i++) {
-      const segment = segments[i];
+      const segment = segments[i]
 
       if (Array.isArray(current) && !isNumeric(segment)) {
-        throw new A2uiDataError(
-          `Cannot use non-numeric segment '${segment}' on an array in path '${path}'.`,
-          path,
-        );
+        throw new A2uiDataError(`Cannot use non-numeric segment '${segment}' on an array in path '${path}'.`, path)
       }
 
       // If we encounter a primitive where a container is expected, we cannot proceed.
       // We allow undefined/null to be overwritten by a new container.
-      if (
-        current[segment] !== undefined &&
-        current[segment] !== null &&
-        typeof current[segment] !== "object"
-      ) {
-        throw new A2uiDataError(
-          `Cannot set path '${path}': segment '${segment}' is a primitive value.`,
-          path,
-        );
+      if (current[segment] !== undefined && current[segment] !== null && typeof current[segment] !== 'object') {
+        throw new A2uiDataError(`Cannot set path '${path}': segment '${segment}' is a primitive value.`, path)
       }
 
       if (current[segment] === undefined || current[segment] === null) {
-        const nextSegment =
-          i < segments.length - 1 ? segments[i + 1] : lastSegment;
-        current[segment] = isNumeric(nextSegment) ? [] : {};
+        const nextSegment = i < segments.length - 1 ? segments[i + 1] : lastSegment
+        current[segment] = isNumeric(nextSegment) ? [] : {}
       }
-      current = current[segment];
+      current = current[segment]
     }
 
     if (Array.isArray(current) && !isNumeric(lastSegment)) {
-      throw new A2uiDataError(
-        `Cannot use non-numeric segment '${lastSegment}' on an array in path '${path}'.`,
-        path,
-      );
+      throw new A2uiDataError(`Cannot use non-numeric segment '${lastSegment}' on an array in path '${path}'.`, path)
     }
 
     if (value === undefined) {
       if (Array.isArray(current)) {
-        current[parseInt(lastSegment, 10)] = undefined;
+        current[parseInt(lastSegment, 10)] = undefined
       } else {
-        delete current[lastSegment];
+        delete current[lastSegment]
       }
     } else {
-      current[lastSegment] = value;
+      current[lastSegment] = value
     }
 
-    this.notifySignals(path);
-    return this;
+    this.notifySignals(path)
+    return this
   }
 
   /**
@@ -144,55 +130,52 @@ export class DataModel {
    */
   get(path: string): any {
     if (path === null || path === undefined) {
-      throw new A2uiDataError("Path cannot be null or undefined.");
+      throw new A2uiDataError('Path cannot be null or undefined.')
     }
-    if (path === "/" || path === "") {
-      return this.data;
+    if (path === '/' || path === '') {
+      return this.data
     }
 
-    const segments = this.parsePath(path);
-    let current: any = this.data;
+    const segments = this.parsePath(path)
+    let current: any = this.data
     for (const segment of segments) {
       if (current === undefined || current === null) {
-        return undefined;
+        return undefined
       }
-      current = current[segment];
+      current = current[segment]
     }
-    return current;
+    return current
   }
 
   /**
    * Subscribes to changes at the specified data path.
    * Backwards-compatible layer using Preact Signals.
    */
-  subscribe<T>(
-    path: string,
-    onChange: (value: T | undefined) => void,
-  ): DataSubscription<T> {
-    const sig = this.getSignal<T>(path);
-    let isSync = true;
-    let currentValue = sig.peek();
-    
-    const dispose = effect(() => {
-      const val = sig.value;
-      currentValue = val;
-      if (!isSync) {
-        onChange(val);
-      }
-    });
-    isSync = false;
+  subscribe<T>(path: string, onChange: (value: T | undefined) => void): DataSubscription<T> {
+    const sig = this.getSignal<T>(path)
+    let isSync = true
+    let currentValue = sig.peek()
 
-    this.subscriptions.add(dispose);
+    const dispose = effect(() => {
+      const val = sig.value
+      currentValue = val
+      if (!isSync) {
+        onChange(val)
+      }
+    })
+    isSync = false
+
+    this.subscriptions.add(dispose)
 
     return {
       get value() {
-        return currentValue;
+        return currentValue
       },
       unsubscribe: () => {
-        dispose();
-        this.subscriptions.delete(dispose);
-      }
-    };
+        dispose()
+        this.subscriptions.delete(dispose)
+      },
+    }
   }
 
   /**
@@ -200,59 +183,59 @@ export class DataModel {
    */
   dispose(): void {
     for (const dispose of this.subscriptions) {
-      dispose();
+      dispose()
     }
-    this.subscriptions.clear();
-    this.signals.clear();
+    this.subscriptions.clear()
+    this.signals.clear()
   }
 
   private normalizePath(path: string): string {
-    if (path.length > 1 && path.endsWith("/")) {
-      return path.slice(0, -1);
+    if (path.length > 1 && path.endsWith('/')) {
+      return path.slice(0, -1)
     }
-    return path || "/";
+    return path || '/'
   }
 
   private parsePath(path: string): string[] {
-    return path.split("/").filter((p) => p.length > 0);
+    return path.split('/').filter((p) => p.length > 0)
   }
 
   private notifySignals(path: string): void {
-    const normalizedPath = this.normalizePath(path);
+    const normalizedPath = this.normalizePath(path)
 
     batch(() => {
-      this.updateSignal(normalizedPath);
+      this.updateSignal(normalizedPath)
 
       // Notify Ancestors
-      let parentPath = normalizedPath;
-      while (parentPath !== "/" && parentPath !== "") {
-        parentPath = parentPath.substring(0, parentPath.lastIndexOf("/")) || "/";
-        this.updateSignal(parentPath);
+      let parentPath = normalizedPath
+      while (parentPath !== '/' && parentPath !== '') {
+        parentPath = parentPath.substring(0, parentPath.lastIndexOf('/')) || '/'
+        this.updateSignal(parentPath)
       }
 
       // Notify Descendants
       for (const subPath of this.signals.keys()) {
         if (this.isDescendant(subPath, normalizedPath)) {
-          this.updateSignal(subPath);
+          this.updateSignal(subPath)
         }
       }
-    });
+    })
   }
 
   private updateSignal(path: string): void {
-    const sig = this.signals.get(path);
+    const sig = this.signals.get(path)
     if (sig) {
       // Signals trigger updates based on strict equality checks. If an object or array
       // in the data model is mutated, its reference doesn't change, and the signal
       // won't update. By creating a shallow copy, we ensure a new reference is
       // assigned, which correctly triggers dependent effects.
-      const val = this.get(path);
+      const val = this.get(path)
       if (Array.isArray(val)) {
-        sig.value = [...val];
+        sig.value = [...val]
       } else if (typeof val === 'object' && val !== null) {
-        sig.value = { ...val };
+        sig.value = { ...val }
       } else {
-        sig.value = val;
+        sig.value = val
       }
     }
   }
@@ -260,15 +243,15 @@ export class DataModel {
   private notifyAllSignals(): void {
     batch(() => {
       for (const path of this.signals.keys()) {
-        this.updateSignal(path);
+        this.updateSignal(path)
       }
-    });
+    })
   }
 
   private isDescendant(childPath: string, parentPath: string): boolean {
-    if (parentPath === "/" || parentPath === "") {
-      return childPath !== "/";
+    if (parentPath === '/' || parentPath === '') {
+      return childPath !== '/'
     }
-    return childPath.startsWith(parentPath + "/");
+    return childPath.startsWith(parentPath + '/')
   }
 }

@@ -14,24 +14,24 @@
  * limitations under the License.
  */
 
-import { html, css, PropertyValues, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { repeat } from "lit/directives/repeat.js";
-import { A2uiMessageProcessor } from "@a2ui/web_core/data/model-processor";
-import * as Primitives from "@a2ui/web_core/types/primitives";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
-import { Styles } from "../index.js";
+import { html, css, PropertyValues, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { A2uiMessageProcessor } from '@a2ui/web_core/data/model-processor'
+import * as Primitives from '@a2ui/web_core/types/primitives'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
+import { Styles } from '../index.js'
 
-@customElement("a2ui-tabs")
+@customElement('a2ui-tabs')
 export class Tabs extends Root {
   @property()
-  accessor titles: Primitives.StringValue[] | null = null;
+  accessor titles: Primitives.StringValue[] | null = null
 
   @property()
-  accessor selected = 0;
+  accessor selected = 0
 
   static styles = [
     structuralStyles,
@@ -41,92 +41,84 @@ export class Tabs extends Root {
         flex: var(--weight);
       }
     `,
-  ];
+  ]
 
   protected willUpdate(changedProperties: PropertyValues<this>): void {
-    super.willUpdate(changedProperties);
+    super.willUpdate(changedProperties)
 
-    if (changedProperties.has("selected")) {
+    if (changedProperties.has('selected')) {
       for (const child of this.children) {
-        child.removeAttribute("slot");
+        child.removeAttribute('slot')
       }
-      const selectedChild = this.children[this.selected];
+      const selectedChild = this.children[this.selected]
       if (!selectedChild) {
-        return;
+        return
       }
 
-      selectedChild.slot = "current";
+      selectedChild.slot = 'current'
     }
   }
 
   #renderTabs() {
     if (!this.titles) {
-      return nothing;
+      return nothing
     }
 
-    return html`<div
-      id="buttons"
-      class=${classMap(this.theme.components.Tabs.element)}
-    >
+    return html`<div id="buttons" class=${classMap(this.theme.components.Tabs.element)}>
       ${repeat(this.titles, (title, idx) => {
-        let titleString = "";
-        if ("literalString" in title && title.literalString) {
-          titleString = title.literalString;
-        } else if ("literal" in title && title.literal !== undefined) {
-          titleString = title.literal;
-        } else if (title && "path" in title && title.path) {
+        let titleString = ''
+        if ('literalString' in title && title.literalString) {
+          titleString = title.literalString
+        } else if ('literal' in title && title.literal !== undefined) {
+          titleString = title.literal
+        } else if (title && 'path' in title && title.path) {
           if (!this.processor || !this.component) {
-            return html`(no model)`;
+            return html`(no model)`
           }
 
           const textValue = this.processor.getData(
             this.component,
             title.path,
-            this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-          );
+            this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+          )
 
-          if (typeof textValue !== "string") {
-            return html`(invalid)`;
+          if (typeof textValue !== 'string') {
+            return html`(invalid)`
           }
 
-          titleString = textValue;
+          titleString = textValue
         }
 
-        let classes;
+        let classes
         if (this.selected === idx) {
-          classes = Styles.merge(
-            this.theme.components.Tabs.controls.all,
-            this.theme.components.Tabs.controls.selected
-          );
+          classes = Styles.merge(this.theme.components.Tabs.controls.all, this.theme.components.Tabs.controls.selected)
         } else {
-          classes = { ...this.theme.components.Tabs.controls.all };
+          classes = { ...this.theme.components.Tabs.controls.all }
         }
 
         return html`<button
           ?disabled=${this.selected === idx}
           class=${classMap(classes)}
           @click=${() => {
-            this.selected = idx;
+            this.selected = idx
           }}
         >
           ${titleString}
-        </button>`;
+        </button>`
       })}
-    </div>`;
+    </div>`
   }
 
   #renderSlot() {
-    return html`<slot name="current"></slot>`;
+    return html`<slot name="current"></slot>`
   }
 
   render() {
     return html`<section
       class=${classMap(this.theme.components.Tabs.container)}
-      style=${this.theme.additionalStyles?.Tabs
-        ? styleMap(this.theme.additionalStyles?.Tabs)
-        : nothing}
+      style=${this.theme.additionalStyles?.Tabs ? styleMap(this.theme.additionalStyles?.Tabs) : nothing}
     >
       ${[this.#renderTabs(), this.#renderSlot()]}
-    </section>`;
+    </section>`
   }
 }

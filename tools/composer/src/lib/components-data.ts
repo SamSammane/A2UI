@@ -14,33 +14,33 @@
  * limitations under the License.
  */
 
-import type { ComponentInstance } from '@copilotkit/a2ui-renderer';
+import type { ComponentInstance } from '@copilotkit/a2ui-renderer'
 
 export interface ComponentProp {
-  name: string;
-  description: string;
-  type: string;
-  values?: string[];
-  default?: string;
+  name: string
+  description: string
+  type: string
+  values?: string[]
+  default?: string
 }
 
 export interface PreviewConfig {
-  root: string;
-  components: ComponentInstance[];
-  data?: Record<string, unknown>;
+  root: string
+  components: ComponentInstance[]
+  data?: Record<string, unknown>
 }
 
 export interface ComponentDoc {
-  name: string;
-  description: string;
-  usage: string;
-  props: ComponentProp[];
-  preview?: PreviewConfig;
+  name: string
+  description: string
+  usage: string
+  props: ComponentProp[]
+  preview?: PreviewConfig
 }
 
 export interface ComponentCategory {
-  name: string;
-  components: ComponentDoc[];
+  name: string
+  components: ComponentDoc[]
 }
 
 export const COMPONENTS_DATA: ComponentCategory[] = [
@@ -49,7 +49,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
     components: [
       {
         name: 'Row',
-        description: 'Horizontal flex container that arranges children in a row with configurable alignment and distribution.',
+        description:
+          'Horizontal flex container that arranges children in a row with configurable alignment and distribution.',
         usage: `{
   "id": "row-1",
   "component": {
@@ -65,7 +66,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
         props: [
           {
             name: 'children',
-            description: 'Child components to render inside the row. Can be an explicit list of component IDs or a template for dynamic rendering.',
+            description:
+              'Child components to render inside the row. Can be an explicit list of component IDs or a template for dynamic rendering.',
             type: 'ComponentArrayReference',
           },
           {
@@ -113,7 +115,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
       },
       {
         name: 'Column',
-        description: 'Vertical flex container that arranges children in a column with configurable alignment and distribution.',
+        description:
+          'Vertical flex container that arranges children in a column with configurable alignment and distribution.',
         usage: `{
   "id": "column-1",
   "component": {
@@ -129,7 +132,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
         props: [
           {
             name: 'children',
-            description: 'Child components to render inside the column. Can be an explicit list of component IDs or a template for dynamic rendering.',
+            description:
+              'Child components to render inside the column. Can be an explicit list of component IDs or a template for dynamic rendering.',
             type: 'ComponentArrayReference',
           },
           {
@@ -195,7 +199,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
         props: [
           {
             name: 'children',
-            description: 'Child components or template for list items. Use template with dataBinding to render items from data.',
+            description:
+              'Child components or template for list items. Use template with dataBinding to render items from data.',
             type: 'ComponentArrayReference',
           },
           {
@@ -276,7 +281,12 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
             },
             {
               id: 'card-body',
-              component: { Text: { text: { literalString: 'This is the card content with some descriptive text.' }, usageHint: 'body' } },
+              component: {
+                Text: {
+                  text: { literalString: 'This is the card content with some descriptive text.' },
+                  usageHint: 'body',
+                },
+              },
             },
           ],
         },
@@ -306,7 +316,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
           },
           {
             name: 'usageHint',
-            description: 'Semantic hint for text styling. Determines font size, weight, and other typographic properties.',
+            description:
+              'Semantic hint for text styling. Determines font size, weight, and other typographic properties.',
             type: 'enum',
             values: ['h1', 'h2', 'h3', 'h4', 'h5', 'caption', 'body'],
           },
@@ -336,11 +347,15 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
             },
             {
               id: 'text-body',
-              component: { Text: { text: { literalString: 'Body text for paragraphs and content.' }, usageHint: 'body' } },
+              component: {
+                Text: { text: { literalString: 'Body text for paragraphs and content.' }, usageHint: 'body' },
+              },
             },
             {
               id: 'text-caption',
-              component: { Text: { text: { literalString: 'Caption text for labels and hints' }, usageHint: 'caption' } },
+              component: {
+                Text: { text: { literalString: 'Caption text for labels and hints' }, usageHint: 'caption' },
+              },
             },
           ],
         },
@@ -788,7 +803,8 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
     components: [
       {
         name: 'Button',
-        description: 'Interactive button that triggers an action when clicked. Contains a child component for its content.',
+        description:
+          'Interactive button that triggers an action when clicked. Contains a child component for its content.',
         usage: `{
   "id": "button-1",
   "component": {
@@ -985,7 +1001,12 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
             },
             {
               id: 'modal-body',
-              component: { Text: { text: { literalString: 'This is the modal content. Click outside or the X to close.' }, usageHint: 'body' } },
+              component: {
+                Text: {
+                  text: { literalString: 'This is the modal content. Click outside or the X to close.' },
+                  usageHint: 'body',
+                },
+              },
             },
           ],
         },
@@ -1058,4 +1079,4 @@ export const COMPONENTS_DATA: ComponentCategory[] = [
       },
     ],
   },
-];
+]

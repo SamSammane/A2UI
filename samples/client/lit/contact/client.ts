@@ -14,64 +14,60 @@
  * limitations under the License.
  */
 
-import { v0_8 } from "@a2ui/lit";
-import { registerContactComponents } from "./ui/custom-components/register-components.js";
+import { v0_8 } from '@a2ui/lit'
+import { registerContactComponents } from './ui/custom-components/register-components.js'
 type A2TextPayload = {
-  kind: "text";
-  text: string;
-};
+  kind: 'text'
+  text: string
+}
 
 type A2DataPayload = {
-  kind: "data";
-  data: v0_8.Types.ServerToClientMessage;
-};
+  kind: 'data'
+  data: v0_8.Types.ServerToClientMessage
+}
 
-type A2AServerPayload =
-  | Array<A2DataPayload | A2TextPayload>
-  | { error: string };
+type A2AServerPayload = Array<A2DataPayload | A2TextPayload> | { error: string }
 
-import { componentRegistry } from "@a2ui/lit/ui";
+import { componentRegistry } from '@a2ui/lit/ui'
 
 export class A2UIClient {
-  #ready: Promise<void> = Promise.resolve();
+  #ready: Promise<void> = Promise.resolve()
   get ready() {
-    return this.#ready;
+    return this.#ready
   }
 
-  async send(
-    message: v0_8.Types.A2UIClientEventMessage
-  ): Promise<v0_8.Types.ServerToClientMessage[]> {
-    const catalog = componentRegistry.getInlineCatalog();
+  async send(message: v0_8.Types.A2UIClientEventMessage): Promise<v0_8.Types.ServerToClientMessage[]> {
+    const catalog = componentRegistry.getInlineCatalog()
     const finalMessage = {
       ...message,
       metadata: {
-        "a2uiClientCapabilities": {
-          "inlineCatalogs": [catalog],
+        a2uiClientCapabilities: {
+          inlineCatalogs: [catalog],
         },
       },
-    };
-
-    const response = await fetch("/a2a", {
-      body: JSON.stringify(finalMessage),
-      method: "POST",
-    });
-
-    if (response.ok) {
-      const data = (await response.json()) as A2AServerPayload;
-      const messages: v0_8.Types.ServerToClientMessage[] = [];
-      if ("error" in data) {
-        throw new Error(data.error);
-      } else {
-        for (const item of data) {
-          if (item.kind === "text") continue;
-          messages.push(item.data);
-        }
-      }
-      return messages;
     }
 
-    const error = (await response.json()) as { error: string };
-    throw new Error(error.error);
+    const response = await fetch('/a2a', {
+      body: JSON.stringify(finalMessage),
+      method: 'POST',
+    })
+
+    if (response.ok) {
+      const data = (await response.json()) as A2AServerPayload
+      const messages: v0_8.Types.ServerToClientMessage[] = []
+      if ('error' in data) {
+        throw new Error(data.error)
+      } else {
+        for (const item of data) {
+          if (item.kind === 'text') continue
+          messages.push(item.data)
+        }
+      }
+      return messages
+    }
+
+    const error = (await response.json()) as { error: string }
+    throw new Error(error.error)
   }
 }
-registerContactComponents();
+registerContactComponents()

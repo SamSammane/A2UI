@@ -18,141 +18,144 @@
 // Based on A2UI Protocol v0.8
 
 export const A2UI_COMPONENT_CATALOG = {
-  "components": {
-    "Text": {
-      "description": "Displays text content with optional styling hints",
-      "properties": {
-        "text": "The text content - use { literalString: 'value' } for static text or { path: '/data/path' } for data binding",
-        "usageHint": "Style hint: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'caption' | 'body'"
+  components: {
+    Text: {
+      description: 'Displays text content with optional styling hints',
+      properties: {
+        text: "The text content - use { literalString: 'value' } for static text or { path: '/data/path' } for data binding",
+        usageHint: "Style hint: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'caption' | 'body'",
       },
-      "required": ["text"]
+      required: ['text'],
     },
-    "Image": {
-      "description": "Displays an image",
-      "properties": {
-        "url": "Image URL - use { literalString: 'url' } or { path: '/data/path' }",
-        "fit": "'contain' | 'cover' | 'fill' | 'none' | 'scale-down'",
-        "usageHint": "'icon' | 'avatar' | 'smallFeature' | 'mediumFeature' | 'largeFeature' | 'header'"
+    Image: {
+      description: 'Displays an image',
+      properties: {
+        url: "Image URL - use { literalString: 'url' } or { path: '/data/path' }",
+        fit: "'contain' | 'cover' | 'fill' | 'none' | 'scale-down'",
+        usageHint: "'icon' | 'avatar' | 'smallFeature' | 'mediumFeature' | 'largeFeature' | 'header'",
       },
-      "required": ["url"]
+      required: ['url'],
     },
-    "Icon": {
-      "description": "Displays a named icon",
-      "properties": {
-        "name": "Icon name - use { literalString: 'iconName' }. Available: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, payment, person, phone, photo, print, refresh, search, send, settings, share, shoppingCart, star, starHalf, starOff, upload, visibility, visibilityOff, warning"
+    Icon: {
+      description: 'Displays a named icon',
+      properties: {
+        name: "Icon name - use { literalString: 'iconName' }. Available: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, payment, person, phone, photo, print, refresh, search, send, settings, share, shoppingCart, star, starHalf, starOff, upload, visibility, visibilityOff, warning",
       },
-      "required": ["name"]
+      required: ['name'],
     },
-    "Row": {
-      "description": "Horizontal container for children",
-      "properties": {
-        "children": "Use { explicitList: ['child-id-1', 'child-id-2'] } for static children",
-        "distribution": "'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly' (horizontal alignment)",
-        "alignment": "'start' | 'center' | 'end' | 'stretch' (vertical alignment)"
+    Row: {
+      description: 'Horizontal container for children',
+      properties: {
+        children: "Use { explicitList: ['child-id-1', 'child-id-2'] } for static children",
+        distribution:
+          "'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly' (horizontal alignment)",
+        alignment: "'start' | 'center' | 'end' | 'stretch' (vertical alignment)",
       },
-      "required": ["children"]
+      required: ['children'],
     },
-    "Column": {
-      "description": "Vertical container for children",
-      "properties": {
-        "children": "Use { explicitList: ['child-id-1', 'child-id-2'] } for static children",
-        "distribution": "'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly' (vertical alignment)",
-        "alignment": "'start' | 'center' | 'end' | 'stretch' (horizontal alignment)"
+    Column: {
+      description: 'Vertical container for children',
+      properties: {
+        children: "Use { explicitList: ['child-id-1', 'child-id-2'] } for static children",
+        distribution:
+          "'start' | 'center' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly' (vertical alignment)",
+        alignment: "'start' | 'center' | 'end' | 'stretch' (horizontal alignment)",
       },
-      "required": ["children"]
+      required: ['children'],
     },
-    "Card": {
-      "description": "A card container with a single child",
-      "properties": {
-        "child": "The ID of the component to render inside the card"
+    Card: {
+      description: 'A card container with a single child',
+      properties: {
+        child: 'The ID of the component to render inside the card',
       },
-      "required": ["child"]
+      required: ['child'],
     },
-    "Button": {
-      "description": "A clickable button",
-      "properties": {
-        "child": "The ID of a Text component to display as the button label",
-        "primary": "boolean - whether this is a primary action button",
-        "action": "{ name: 'actionName', context: [{ key: 'key', value: { literalString: 'value' } }] }"
+    Button: {
+      description: 'A clickable button',
+      properties: {
+        child: 'The ID of a Text component to display as the button label',
+        primary: 'boolean - whether this is a primary action button',
+        action: "{ name: 'actionName', context: [{ key: 'key', value: { literalString: 'value' } }] }",
       },
-      "required": ["child", "action"]
+      required: ['child', 'action'],
     },
-    "TextField": {
-      "description": "A text input field",
-      "properties": {
-        "label": "Field label - use { literalString: 'Label' }",
-        "text": "Field value - use { path: '/form/fieldName' } for data binding",
-        "textFieldType": "'shortText' | 'longText' | 'number' | 'date' | 'obscured'"
+    TextField: {
+      description: 'A text input field',
+      properties: {
+        label: "Field label - use { literalString: 'Label' }",
+        text: "Field value - use { path: '/form/fieldName' } for data binding",
+        textFieldType: "'shortText' | 'longText' | 'number' | 'date' | 'obscured'",
       },
-      "required": ["label"]
+      required: ['label'],
     },
-    "CheckBox": {
-      "description": "A checkbox input",
-      "properties": {
-        "label": "Checkbox label - use { literalString: 'Label' }",
-        "value": "Checked state - use { literalBoolean: true } or { path: '/form/checked' }"
+    CheckBox: {
+      description: 'A checkbox input',
+      properties: {
+        label: "Checkbox label - use { literalString: 'Label' }",
+        value: "Checked state - use { literalBoolean: true } or { path: '/form/checked' }",
       },
-      "required": ["label", "value"]
+      required: ['label', 'value'],
     },
-    "Slider": {
-      "description": "A slider input for numeric values",
-      "properties": {
-        "value": "Current value - use { literalNumber: 50 } or { path: '/form/value' }",
-        "minValue": "Minimum value (number)",
-        "maxValue": "Maximum value (number)"
+    Slider: {
+      description: 'A slider input for numeric values',
+      properties: {
+        value: "Current value - use { literalNumber: 50 } or { path: '/form/value' }",
+        minValue: 'Minimum value (number)',
+        maxValue: 'Maximum value (number)',
       },
-      "required": ["value"]
+      required: ['value'],
     },
-    "Divider": {
-      "description": "A visual separator line",
-      "properties": {
-        "axis": "'horizontal' | 'vertical'"
-      }
-    },
-    "List": {
-      "description": "A scrollable list container",
-      "properties": {
-        "children": "Use { explicitList: ['id1', 'id2'] } or { template: { componentId: 'template-id', dataBinding: '/items' } }",
-        "direction": "'vertical' | 'horizontal'",
-        "alignment": "'start' | 'center' | 'end' | 'stretch'"
+    Divider: {
+      description: 'A visual separator line',
+      properties: {
+        axis: "'horizontal' | 'vertical'",
       },
-      "required": ["children"]
     },
-    "Tabs": {
-      "description": "A tabbed container",
-      "properties": {
-        "tabItems": "Array of { title: { literalString: 'Tab Name' }, child: 'content-component-id' }"
+    List: {
+      description: 'A scrollable list container',
+      properties: {
+        children:
+          "Use { explicitList: ['id1', 'id2'] } or { template: { componentId: 'template-id', dataBinding: '/items' } }",
+        direction: "'vertical' | 'horizontal'",
+        alignment: "'start' | 'center' | 'end' | 'stretch'",
       },
-      "required": ["tabItems"]
+      required: ['children'],
     },
-    "Modal": {
-      "description": "A modal dialog",
-      "properties": {
-        "entryPointChild": "ID of the component that triggers the modal (e.g., a button)",
-        "contentChild": "ID of the component to display inside the modal"
+    Tabs: {
+      description: 'A tabbed container',
+      properties: {
+        tabItems: "Array of { title: { literalString: 'Tab Name' }, child: 'content-component-id' }",
       },
-      "required": ["entryPointChild", "contentChild"]
+      required: ['tabItems'],
     },
-    "MultipleChoice": {
-      "description": "A multiple choice selection component",
-      "properties": {
-        "selections": "Selected values - use { literalArray: ['option1'] } or { path: '/form/selected' }",
-        "options": "Array of { label: { literalString: 'Option' }, value: 'option-value' }",
-        "maxAllowedSelections": "Maximum selections allowed (number)"
+    Modal: {
+      description: 'A modal dialog',
+      properties: {
+        entryPointChild: 'ID of the component that triggers the modal (e.g., a button)',
+        contentChild: 'ID of the component to display inside the modal',
       },
-      "required": ["selections", "options"]
+      required: ['entryPointChild', 'contentChild'],
     },
-    "DateTimeInput": {
-      "description": "A date/time picker",
-      "properties": {
-        "value": "Current value - use { literalString: '' } or { path: '/form/date' }",
-        "enableDate": "boolean - enable date selection",
-        "enableTime": "boolean - enable time selection"
+    MultipleChoice: {
+      description: 'A multiple choice selection component',
+      properties: {
+        selections: "Selected values - use { literalArray: ['option1'] } or { path: '/form/selected' }",
+        options: "Array of { label: { literalString: 'Option' }, value: 'option-value' }",
+        maxAllowedSelections: 'Maximum selections allowed (number)',
       },
-      "required": ["value"]
-    }
-  }
-};
+      required: ['selections', 'options'],
+    },
+    DateTimeInput: {
+      description: 'A date/time picker',
+      properties: {
+        value: "Current value - use { literalString: '' } or { path: '/form/date' }",
+        enableDate: 'boolean - enable date selection',
+        enableTime: 'boolean - enable time selection',
+      },
+      required: ['value'],
+    },
+  },
+}
 
 export const A2UI_SYSTEM_PROMPT = `You are an expert A2UI widget builder. A2UI is a protocol for defining platform-agnostic user interfaces using JSON.
 
@@ -283,4 +286,4 @@ Remember:
 1. Always include ALL components (it's a replacement, not a merge)
 2. Keep component IDs unique
 3. Ensure all referenced child IDs exist
-4. Use proper data binding syntax for dynamic values`;
+4. Use proper data binding syntax for dynamic values`

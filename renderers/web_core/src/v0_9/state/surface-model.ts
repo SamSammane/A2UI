@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-import { DataModel } from "./data-model.js";
-import { Catalog, ComponentApi } from "../catalog/types.js";
-import { SurfaceComponentsModel } from "./surface-components-model.js";
-import { EventEmitter, EventSource } from "../common/events.js";
+import { DataModel } from './data-model.js'
+import { Catalog, ComponentApi } from '../catalog/types.js'
+import { SurfaceComponentsModel } from './surface-components-model.js'
+import { EventEmitter, EventSource } from '../common/events.js'
 
 /** A function that listens for actions emitted from a surface. */
-export type ActionListener = (action: any) => void | Promise<void>;
+export type ActionListener = (action: any) => void | Promise<void>
 
 /**
  * The state model for a single surface.
@@ -28,14 +28,14 @@ export type ActionListener = (action: any) => void | Promise<void>;
  */
 export class SurfaceModel<T extends ComponentApi> {
   /** The data model for this surface. */
-  readonly dataModel: DataModel;
+  readonly dataModel: DataModel
   /** The collection of component models for this surface. */
-  readonly componentsModel: SurfaceComponentsModel;
+  readonly componentsModel: SurfaceComponentsModel
 
-  private readonly _onAction = new EventEmitter<any>();
+  private readonly _onAction = new EventEmitter<any>()
 
   /** Fires whenever an action is dispatched from this surface. */
-  readonly onAction: EventSource<any> = this._onAction;
+  readonly onAction: EventSource<any> = this._onAction
 
   /**
    * Creates a new surface model.
@@ -49,8 +49,8 @@ export class SurfaceModel<T extends ComponentApi> {
     readonly catalog: Catalog<T>,
     readonly theme: any = {},
   ) {
-    this.dataModel = new DataModel({});
-    this.componentsModel = new SurfaceComponentsModel();
+    this.dataModel = new DataModel({})
+    this.componentsModel = new SurfaceComponentsModel()
   }
 
   /**
@@ -59,15 +59,15 @@ export class SurfaceModel<T extends ComponentApi> {
    * @param action The action object to dispatch.
    */
   async dispatchAction(action: any): Promise<void> {
-    await this._onAction.emit(action);
+    await this._onAction.emit(action)
   }
 
   /**
    * Disposes of the surface and its resources.
    */
   dispose(): void {
-    this.dataModel.dispose();
-    this.componentsModel.dispose();
-    this._onAction.dispose();
+    this.dataModel.dispose()
+    this.componentsModel.dispose()
+    this._onAction.dispose()
   }
 }

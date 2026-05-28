@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 18. Track List
 export const TRACK_LIST_WIDGET: Widget = {
@@ -303,6 +303,6 @@ export const TRACK_LIST_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const TRACK_LIST_GALLERY = { widget: TRACK_LIST_WIDGET, height: 320 };
+export const TRACK_LIST_GALLERY = { widget: TRACK_LIST_WIDGET, height: 320 }

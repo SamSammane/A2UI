@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const PURCHASE_COMPLETE_WIDGET: Widget = {
   id: 'gallery-purchase-complete',
@@ -205,6 +205,6 @@ export const PURCHASE_COMPLETE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const PURCHASE_COMPLETE_GALLERY = { widget: PURCHASE_COMPLETE_WIDGET, height: 340 };
+export const PURCHASE_COMPLETE_GALLERY = { widget: PURCHASE_COMPLETE_WIDGET, height: 340 }

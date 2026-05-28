@@ -21,38 +21,36 @@
  * This is a custom component for the personalized learning demo.
  */
 
-import { html, css, nothing, LitElement } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { classMap } from "lit/directives/class-map.js";
-import { v0_8 } from "@a2ui/web-lib";
-import type { StringValue } from "./types.js";
+import { html, css, nothing, LitElement } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { classMap } from 'lit/directives/class-map.js'
+import { v0_8 } from '@a2ui/web-lib'
+import type { StringValue } from './types.js'
 
-type A2UIModelProcessorInstance = InstanceType<
-  typeof v0_8.Data.A2uiMessageProcessor
->;
+type A2UIModelProcessorInstance = InstanceType<typeof v0_8.Data.A2uiMessageProcessor>
 
-@customElement("a2ui-flashcard")
+@customElement('a2ui-flashcard')
 export class Flashcard extends LitElement {
   @property({ attribute: false })
-  front: StringValue | null = null;
+  front: StringValue | null = null
 
   @property({ attribute: false })
-  back: StringValue | null = null;
+  back: StringValue | null = null
 
   @property({ attribute: false })
-  category: StringValue | null = null;
+  category: StringValue | null = null
 
   @property({ attribute: false })
-  processor: A2UIModelProcessorInstance | null = null;
+  processor: A2UIModelProcessorInstance | null = null
 
   @property({ attribute: false })
-  component: v0_8.Types.AnyComponentNode | null = null;
+  component: v0_8.Types.AnyComponentNode | null = null
 
   @property({ attribute: false })
-  surfaceId: string | null = null;
+  surfaceId: string | null = null
 
   @state()
-  private _flipped = false;
+  private _flipped = false
 
   static styles = css`
     * {
@@ -120,7 +118,7 @@ export class Flashcard extends LitElement {
     }
 
     .flashcard-category::before {
-      content: "";
+      content: '';
       width: 8px;
       height: 8px;
       background: currentColor;
@@ -192,54 +190,48 @@ export class Flashcard extends LitElement {
       padding: 4px 8px;
       border-radius: 4px;
     }
-  `;
+  `
 
   private resolveStringValue(value: StringValue | null): string {
-    if (!value) return "";
+    if (!value) return ''
 
-    if (typeof value === "object") {
-      if ("literalString" in value && value.literalString !== undefined && value.literalString !== null) {
-        return value.literalString as string;
-      } else if ("literal" in value && value.literal !== undefined && value.literal !== null) {
-        return String(value.literal);
-      } else if ("path" in value && value.path) {
+    if (typeof value === 'object') {
+      if ('literalString' in value && value.literalString !== undefined && value.literalString !== null) {
+        return value.literalString as string
+      } else if ('literal' in value && value.literal !== undefined && value.literal !== null) {
+        return String(value.literal)
+      } else if ('path' in value && value.path) {
         if (!this.processor || !this.component) {
-          return "(no processor)";
+          return '(no processor)'
         }
-        const resolved = this.processor.getData(
-          this.component,
-          value.path,
-          this.surfaceId ?? "default"
-        );
-        return typeof resolved === "string" ? resolved : "";
+        const resolved = this.processor.getData(this.component, value.path, this.surfaceId ?? 'default')
+        return typeof resolved === 'string' ? resolved : ''
       }
     }
 
-    return "";
+    return ''
   }
 
   private handleClick() {
-    this._flipped = !this._flipped;
+    this._flipped = !this._flipped
   }
 
   render() {
-    const frontText = this.resolveStringValue(this.front);
-    const backText = this.resolveStringValue(this.back);
-    const categoryText = this.resolveStringValue(this.category);
+    const frontText = this.resolveStringValue(this.front)
+    const backText = this.resolveStringValue(this.back)
+    const categoryText = this.resolveStringValue(this.category)
 
     return html`
       <div
         class=${classMap({
-          "flashcard-container": true,
+          'flashcard-container': true,
           flipped: this._flipped,
         })}
         @click=${this.handleClick}
       >
         <div class="flashcard-face flashcard-front">
           <span class="label-front">Q</span>
-          ${categoryText
-            ? html`<div class="flashcard-category">${categoryText}</div>`
-            : nothing}
+          ${categoryText ? html`<div class="flashcard-category">${categoryText}</div>` : nothing}
           <div class="flashcard-content">${frontText}</div>
           <div class="flashcard-hint">
             <span class="icon">↻</span>
@@ -248,9 +240,7 @@ export class Flashcard extends LitElement {
         </div>
         <div class="flashcard-face flashcard-back">
           <span class="label-back">A</span>
-          ${categoryText
-            ? html`<div class="flashcard-category">${categoryText}</div>`
-            : nothing}
+          ${categoryText ? html`<div class="flashcard-category">${categoryText}</div>` : nothing}
           <div class="flashcard-content">${backText}</div>
           <div class="flashcard-hint">
             <span class="icon">↻</span>
@@ -258,12 +248,12 @@ export class Flashcard extends LitElement {
           </div>
         </div>
       </div>
-    `;
+    `
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "a2ui-flashcard": Flashcard;
+    'a2ui-flashcard': Flashcard
   }
 }

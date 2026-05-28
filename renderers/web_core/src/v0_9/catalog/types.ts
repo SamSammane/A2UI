@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-import { z } from "zod";
-import { DataContext } from "../rendering/data-context.js";
-import { Signal } from "@preact/signals-core";
+import { z } from 'zod'
+import { DataContext } from '../rendering/data-context.js'
+import { Signal } from '@preact/signals-core'
 
 /**
  * A function implementation that can be registered with the evaluator or basic catalog.
@@ -25,7 +25,7 @@ export type FunctionImplementation = (
   args: Record<string, unknown>,
   context: DataContext,
   abortSignal?: AbortSignal,
-) => unknown | Signal<unknown>;
+) => unknown | Signal<unknown>
 
 /**
  * A definition of a UI component's API.
@@ -34,7 +34,7 @@ export type FunctionImplementation = (
  */
 export interface ComponentApi {
   /** The name of the component as it appears in the A2UI JSON (e.g., 'Button'). */
-  name: string;
+  name: string
 
   /**
    * The Zod schema describing the **properties** of this component.
@@ -42,40 +42,40 @@ export interface ComponentApi {
    * - MUST include catalog-specific common properties (e.g. 'weight', 'accessibility').
    * - MUST NOT include 'component' or 'id' as those are handled by the framework/envelope.
    */
-  readonly schema: z.ZodType<any>;
+  readonly schema: z.ZodType<any>
 }
 
 /**
  * A collection of available components and functions.
  */
 export class Catalog<T extends ComponentApi> {
-  readonly id: string;
+  readonly id: string
 
   /**
    * A map of available components.
    * This is readonly to encourage immutable extension patterns.
    */
-  readonly components: ReadonlyMap<string, T>;
+  readonly components: ReadonlyMap<string, T>
 
   /**
    * Optional map of functions provided by this catalog.
    */
-  readonly functions?: ReadonlyMap<string, FunctionImplementation>;
+  readonly functions?: ReadonlyMap<string, FunctionImplementation>
 
   constructor(id: string, components: T[], functions?: Record<string, any>) {
-    this.id = id;
-    const map = new Map<string, T>();
+    this.id = id
+    const map = new Map<string, T>()
     for (const comp of components) {
-      map.set(comp.name, comp);
+      map.set(comp.name, comp)
     }
-    this.components = map;
+    this.components = map
 
     if (functions) {
-      const funcMap = new Map<string, any>();
+      const funcMap = new Map<string, any>()
       for (const [name, fn] of Object.entries(functions)) {
-        funcMap.set(name, fn);
+        funcMap.set(name, fn)
       }
-      this.functions = funcMap;
+      this.functions = funcMap
     }
   }
 }

@@ -23,7 +23,7 @@
  * Supports literal strings or path-based data binding.
  */
 export interface StringValue {
-  path?: string;
-  literalString?: string;
-  literal?: string;
+  path?: string
+  literalString?: string
+  literal?: string
 }

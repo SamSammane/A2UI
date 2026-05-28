@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { defineConfig } from 'tsup';
+import {defineConfig} from 'tsup';
 
 export default defineConfig([
   // Main entry with DTS
@@ -33,7 +33,7 @@ export default defineConfig([
   },
   // Styles entry without DTS (avoids symlink resolution issues)
   {
-    entry: { 'styles/index': 'src/styles/index.ts' },
+    entry: {'styles/index': 'src/styles/index.ts'},
     format: ['esm', 'cjs'],
     dts: false,
     splitting: false,

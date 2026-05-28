@@ -14,15 +14,15 @@
  * limitations under the License.
  */
 
-import { componentGeneratorFlow } from "./generation_flow";
-import { ModelConfiguration } from "./models";
-import { TestPrompt } from "./prompts";
-import { GeneratedResult } from "./types";
-import { extractJsonFromMarkdown } from "./utils";
-import { rateLimiter } from "./rateLimiter";
-import { logger } from "./logger";
-import * as fs from "fs";
-import * as path from "path";
+import { componentGeneratorFlow } from './generation_flow'
+import { ModelConfiguration } from './models'
+import { TestPrompt } from './prompts'
+import { GeneratedResult } from './types'
+import { extractJsonFromMarkdown } from './utils'
+import { rateLimiter } from './rateLimiter'
+import { logger } from './logger'
+import * as fs from 'fs'
+import * as path from 'path'
 
 export class Generator {
   constructor(
@@ -31,31 +31,23 @@ export class Generator {
     private catalogRules?: string,
   ) {}
 
-  async run(
-    prompts: TestPrompt[],
-    models: ModelConfiguration[],
-    runsPerPrompt: number,
-  ): Promise<GeneratedResult[]> {
-    const totalJobs = prompts.length * models.length * runsPerPrompt;
-    let completedCount = 0;
-    let failedCount = 0;
-    const results: GeneratedResult[] = [];
-    const promises: Promise<GeneratedResult>[] = [];
+  async run(prompts: TestPrompt[], models: ModelConfiguration[], runsPerPrompt: number): Promise<GeneratedResult[]> {
+    const totalJobs = prompts.length * models.length * runsPerPrompt
+    let completedCount = 0
+    let failedCount = 0
+    const results: GeneratedResult[] = []
+    const promises: Promise<GeneratedResult>[] = []
 
-    logger.info(`Starting Phase 1: Generation (${totalJobs} jobs)`);
+    logger.info(`Starting Phase 1: Generation (${totalJobs} jobs)`)
 
     const progressInterval = setInterval(() => {
-      const queuedCount = rateLimiter.waitingCount;
-      const inProgressCount =
-        totalJobs - completedCount - failedCount - queuedCount;
-      const pct =
-        totalJobs > 0
-          ? Math.round(((completedCount + failedCount) / totalJobs) * 100)
-          : 0;
+      const queuedCount = rateLimiter.waitingCount
+      const inProgressCount = totalJobs - completedCount - failedCount - queuedCount
+      const pct = totalJobs > 0 ? Math.round(((completedCount + failedCount) / totalJobs) * 100) : 0
       process.stderr.write(
         `\r[Phase 1] Progress: ${pct}% | Completed: ${completedCount} | In Progress: ${inProgressCount} | Queued: ${queuedCount} | Failed: ${failedCount}          `,
-      );
-    }, 1000);
+      )
+    }, 1000)
 
     for (const model of models) {
       for (const prompt of prompts) {
@@ -63,24 +55,24 @@ export class Generator {
           promises.push(
             this.runJob(model, prompt, i).then((result) => {
               if (result.error) {
-                failedCount++;
+                failedCount++
               } else {
-                completedCount++;
+                completedCount++
               }
-              results.push(result);
-              return result;
+              results.push(result)
+              return result
             }),
-          );
+          )
         }
       }
     }
 
-    await Promise.all(promises);
-    clearInterval(progressInterval);
-    process.stderr.write("\n");
-    logger.info("Phase 1: Generation Complete");
+    await Promise.all(promises)
+    clearInterval(progressInterval)
+    process.stderr.write('\n')
+    logger.info('Phase 1: Generation Complete')
 
-    return results;
+    return results
   }
 
   private async runJob(
@@ -89,34 +81,34 @@ export class Generator {
     runIndex: number,
     retryCount: number = 0,
   ): Promise<GeneratedResult> {
-    const startTime = Date.now();
+    const startTime = Date.now()
     try {
       const output: any = await componentGeneratorFlow({
         prompt: prompt.promptText,
         modelConfig: model,
         schemas: this.schemas,
         catalogRules: this.catalogRules,
-      });
+      })
 
-      const text = output?.text;
-      const latency = output?.latency || 0;
-      let components: any[] = [];
-      let error = null;
+      const text = output?.text
+      const latency = output?.latency || 0
+      let components: any[] = []
+      let error = null
 
       if (text) {
         try {
-          components = extractJsonFromMarkdown(text);
+          components = extractJsonFromMarkdown(text)
           if (this.outputDir) {
-            this.saveArtifacts(model, prompt, runIndex, text, components);
+            this.saveArtifacts(model, prompt, runIndex, text, components)
           }
         } catch (e) {
-          error = e;
+          error = e
           if (this.outputDir) {
-            this.saveError(model, prompt, runIndex, text, e);
+            this.saveError(model, prompt, runIndex, text, e)
           }
         }
       } else {
-        error = new Error("No output text returned from model");
+        error = new Error('No output text returned from model')
       }
 
       return {
@@ -127,11 +119,11 @@ export class Generator {
         components,
         latency,
         error,
-      };
+      }
     } catch (error: any) {
       if (retryCount < 1) {
         // Simple retry for tool errors
-        return this.runJob(model, prompt, runIndex, retryCount + 1);
+        return this.runJob(model, prompt, runIndex, retryCount + 1)
       }
       return {
         modelName: model.name,
@@ -139,7 +131,7 @@ export class Generator {
         runNumber: runIndex,
         latency: Date.now() - startTime,
         error,
-      };
+      }
     }
   }
 
@@ -150,38 +142,29 @@ export class Generator {
     text: string,
     components: any[],
   ) {
-    if (!this.outputDir) return;
-    const modelDir = path.join(
-      this.outputDir,
-      `output-${model.name.replace(/[\/:]/g, "_")}`,
-    );
-    const detailsDir = path.join(modelDir, "details");
-    fs.mkdirSync(detailsDir, { recursive: true });
+    if (!this.outputDir) return
+    const modelDir = path.join(this.outputDir, `output-${model.name.replace(/[\/:]/g, '_')}`)
+    const detailsDir = path.join(modelDir, 'details')
+    fs.mkdirSync(detailsDir, { recursive: true })
 
-    fs.writeFileSync(
-      path.join(detailsDir, `${prompt.name}.${runIndex}.json`),
-      JSON.stringify(components, null, 2),
-    );
+    fs.writeFileSync(path.join(detailsDir, `${prompt.name}.${runIndex}.json`), JSON.stringify(components, null, 2))
 
-    const samplePath = path.join(
-      detailsDir,
-      `${prompt.name}.${runIndex}.sample`,
-    );
+    const samplePath = path.join(detailsDir, `${prompt.name}.${runIndex}.sample`)
     const yamlHeader = `---
 description: ${prompt.description}
 name: ${prompt.name}
 prompt: |
 ${prompt.promptText
-  .split("\n")
-  .map((line) => "  " + line)
-  .join("\n")}
+  .split('\n')
+  .map((line) => '  ' + line)
+  .join('\n')}
 ---
-`;
-    let jsonlBody = "";
+`
+    let jsonlBody = ''
     for (const comp of components) {
-      jsonlBody += JSON.stringify(comp) + "\n";
+      jsonlBody += JSON.stringify(comp) + '\n'
     }
-    fs.writeFileSync(samplePath, yamlHeader + jsonlBody);
+    fs.writeFileSync(samplePath, yamlHeader + jsonlBody)
   }
 
   private saveError(
@@ -191,21 +174,15 @@ ${prompt.promptText
     text: string | undefined,
     error: any,
   ) {
-    if (!this.outputDir) return;
-    const modelDir = path.join(
-      this.outputDir,
-      `output-${model.name.replace(/[\/:]/g, "_")}`,
-    );
-    const detailsDir = path.join(modelDir, "details");
-    fs.mkdirSync(detailsDir, { recursive: true });
+    if (!this.outputDir) return
+    const modelDir = path.join(this.outputDir, `output-${model.name.replace(/[\/:]/g, '_')}`)
+    const detailsDir = path.join(modelDir, 'details')
+    fs.mkdirSync(detailsDir, { recursive: true })
 
-    fs.writeFileSync(
-      path.join(detailsDir, `${prompt.name}.${runIndex}.output.txt`),
-      text || "No output",
-    );
+    fs.writeFileSync(path.join(detailsDir, `${prompt.name}.${runIndex}.output.txt`), text || 'No output')
     fs.writeFileSync(
       path.join(detailsDir, `${prompt.name}.${runIndex}.error.json`),
       JSON.stringify({ message: error.message, stack: error.stack }, null, 2),
-    );
+    )
   }
 }

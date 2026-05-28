@@ -14,57 +14,45 @@
  * limitations under the License.
  */
 
-import { SignalWatcher } from "@lit-labs/signals";
-import { provide } from "@lit/context";
-import {
-  LitElement,
-  html,
-  css,
-  nothing,
-  HTMLTemplateResult,
-  unsafeCSS,
-} from "lit";
-import { customElement, state } from "lit/decorators.js";
-import { theme as uiTheme } from "./theme/theme.js";
-import { A2UIClient } from "./client.js";
-import {
-  SnackbarAction,
-  SnackbarMessage,
-  SnackbarUUID,
-  SnackType,
-} from "./types/types.js";
-import { type Snackbar } from "./ui/snackbar.js";
-import { repeat } from "lit/directives/repeat.js";
-import { v0_8 } from "@a2ui/lit";
-import * as UI from "@a2ui/lit/ui";
+import { SignalWatcher } from '@lit-labs/signals'
+import { provide } from '@lit/context'
+import { LitElement, html, css, nothing, HTMLTemplateResult, unsafeCSS } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { theme as uiTheme } from './theme/theme.js'
+import { A2UIClient } from './client.js'
+import { SnackbarAction, SnackbarMessage, SnackbarUUID, SnackType } from './types/types.js'
+import { type Snackbar } from './ui/snackbar.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { v0_8 } from '@a2ui/lit'
+import * as UI from '@a2ui/lit/ui'
 
 // Demo elements.
-import "./ui/ui.js";
-import { registerContactComponents } from "./ui/custom-components/register-components.js";
+import './ui/ui.js'
+import { registerContactComponents } from './ui/custom-components/register-components.js'
 
 // Register custom components for the contact app
-registerContactComponents();
+registerContactComponents()
 
-@customElement("a2ui-contact")
+@customElement('a2ui-contact')
 export class A2UIContactFinder extends SignalWatcher(LitElement) {
   connectedCallback() {
-    super.connectedCallback();
+    super.connectedCallback()
   }
 
   @provide({ context: UI.Context.themeContext })
-  accessor theme: v0_8.Types.Theme = uiTheme;
+  accessor theme: v0_8.Types.Theme = uiTheme
 
   @state()
-  accessor #requesting = false;
+  accessor #requesting = false
 
   @state()
-  accessor #error: string | null = null;
+  accessor #error: string | null = null
 
   @state()
-  accessor renderVersion = 0;
+  accessor renderVersion = 0
 
   @state()
-  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] = [];
+  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] = []
 
   static styles = [
     unsafeCSS(v0_8.Styles.structuralStyles),
@@ -196,53 +184,47 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
         }
       }
     `,
-  ];
+  ]
 
-  #processor = v0_8.Data.createSignalA2uiMessageProcessor();
-  #a2uiClient = new A2UIClient();
-  #snackbar: Snackbar | undefined = undefined;
+  #processor = v0_8.Data.createSignalA2uiMessageProcessor()
+  #a2uiClient = new A2UIClient()
+  #snackbar: Snackbar | undefined = undefined
   #pendingSnackbarMessages: Array<{
-    message: SnackbarMessage;
-    replaceAll: boolean;
-  }> = [];
+    message: SnackbarMessage
+    replaceAll: boolean
+  }> = []
 
   render() {
-    return [
-      this.#maybeRenderForm(),
-      this.#maybeRenderData(),
-      this.#maybeRenderError(),
-    ];
+    return [this.#maybeRenderForm(), this.#maybeRenderData(), this.#maybeRenderError()]
   }
 
   #maybeRenderError() {
-    if (!this.#error) return nothing;
+    if (!this.#error) return nothing
 
-    return html`<div class="error">${this.#error}</div>`;
+    return html`<div class="error">${this.#error}</div>`
   }
 
   #maybeRenderForm() {
-    if (this.#requesting) return nothing;
-    if (this.#lastMessages.length > 0) return nothing;
+    if (this.#requesting) return nothing
+    if (this.#lastMessages.length > 0) return nothing
     return html`<form
       @submit=${async (evt: Event) => {
-        evt.preventDefault();
+        evt.preventDefault()
         if (!(evt.target instanceof HTMLFormElement)) {
-          return;
+          return
         }
-        const data = new FormData(evt.target);
-        const body = data.get("body") ?? null;
+        const data = new FormData(evt.target)
+        const body = data.get('body') ?? null
         if (!body) {
-          return;
+          return
         }
-      const message: v0_8.Types.A2UIClientEventMessage = {
-        request: body,
-      };
-        await this.#sendAndProcessMessage(message);
+        const message: v0_8.Types.A2UIClientEventMessage = {
+          request: body,
+        }
+        await this.#sendAndProcessMessage(message)
       }}
     >
-      <h1 class="typography-f-sf typography-v-r typography-w-400 color-c-p30">
-        Contact Finder
-      </h1>
+      <h1 class="typography-f-sf typography-v-r typography-w-400 color-c-p30">Contact Finder</h1>
       <div>
         <input
           required
@@ -257,7 +239,7 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
           <span class="g-icon filled-heavy">send</span>
         </button>
       </div>
-    </form>`;
+    </form>`
   }
 
   #maybeRenderData() {
@@ -265,20 +247,19 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
       return html` <div class="pending">
         <div class="spinner"></div>
         <div class="loading-text">Awaiting an answer...</div>
-      </div>`;
+      </div>`
     }
 
-    const surfacesMap = this.#processor.getSurfaces();
+    const surfacesMap = this.#processor.getSurfaces()
     const surfaces = Array.from(surfacesMap.entries()).sort(([a], [b]) => {
       // "org-chart-view" comes first (left), "contact-card" second (right)
-      if (a === 'org-chart-view') return -1;
-      if (b === 'org-chart-view') return 1;
-      return a.localeCompare(b);
-    });
-
+      if (a === 'org-chart-view') return -1
+      if (b === 'org-chart-view') return 1
+      return a.localeCompare(b)
+    })
 
     if (surfaces.length === 0) {
-      return nothing;
+      return nothing
     }
 
     return html`<section id="surfaces">
@@ -286,10 +267,11 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
         surfaces,
         ([surfaceId]) => surfaceId,
         ([surfaceId, surface]) => {
-          return html`
-            <div style="position: relative; height: 100%; display: flex; flex-direction: column;">
-              ${this.#requesting && surfaceId === 'contact-card' ? html`
-                <div style="
+          return html` <div style="position: relative; height: 100%; display: flex; flex-direction: column;">
+            ${this.#requesting && surfaceId === 'contact-card'
+              ? html`
+                  <div
+                    style="
                   position: absolute;
                   top: 0;
                   left: 0;
@@ -302,104 +284,93 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
                   justify-content: center;
                   backdrop-filter: blur(2px);
                   border-radius: 8px;
-                ">
-                  <span class="g-icon filled-heavy rotate" style="font-size: 32px; color: var(--p-40);">progress_activity</span>
-                </div>
-              ` : nothing}
-                <a2ui-surface
-                  .surface=${{ ...surface }}
-                  @a2uiaction=${async (
-            evt: v0_8.Events.StateEvent<"a2ui.action">
-          ) => {
-              const [target] = evt.composedPath();
-              if (!(target instanceof HTMLElement)) {
-                return;
-              }
-
-            const context: v0_8.Types.A2UIClientEventMessage["userAction"]["context"] =
-              {};
-            if (evt.detail.action.context) {
-              const srcContext = evt.detail.action.context;
-              for (const item of srcContext) {
-                if (item.value.literalBoolean) {
-                  context[item.key] = item.value.literalBoolean;
-                } else if (item.value.literalNumber) {
-                  context[item.key] = item.value.literalNumber;
-                } else if (item.value.literalString) {
-                  context[item.key] = item.value.literalString;
-                } else if (item.value.path) {
-                  const path = this.#processor.resolvePath(
-                    item.value.path,
-                    evt.detail.dataContextPath
-                  );
-                  const value = this.#processor.getData(
-                    evt.detail.sourceComponent,
-                    path,
-                    surfaceId
-                  );
-                  context[item.key] = value;
+                "
+                  >
+                    <span class="g-icon filled-heavy rotate" style="font-size: 32px; color: var(--p-40);"
+                      >progress_activity</span
+                    >
+                  </div>
+                `
+              : nothing}
+            <a2ui-surface
+              .surface=${{ ...surface }}
+              @a2uiaction=${async (evt: v0_8.Events.StateEvent<'a2ui.action'>) => {
+                const [target] = evt.composedPath()
+                if (!(target instanceof HTMLElement)) {
+                  return
                 }
-              }
-            }
 
-            const message: v0_8.Types.A2UIClientEventMessage = {
-              userAction: {
-                surfaceId: surfaceId,
-                name: evt.detail.action.name,
-                sourceComponentId: target.id,
-                timestamp: new Date().toISOString(),
-                context,
-              },
-            };
+                const context: v0_8.Types.A2UIClientEventMessage['userAction']['context'] = {}
+                if (evt.detail.action.context) {
+                  const srcContext = evt.detail.action.context
+                  for (const item of srcContext) {
+                    if (item.value.literalBoolean) {
+                      context[item.key] = item.value.literalBoolean
+                    } else if (item.value.literalNumber) {
+                      context[item.key] = item.value.literalNumber
+                    } else if (item.value.literalString) {
+                      context[item.key] = item.value.literalString
+                    } else if (item.value.path) {
+                      const path = this.#processor.resolvePath(item.value.path, evt.detail.dataContextPath)
+                      const value = this.#processor.getData(evt.detail.sourceComponent, path, surfaceId)
+                      context[item.key] = value
+                    }
+                  }
+                }
 
+                const message: v0_8.Types.A2UIClientEventMessage = {
+                  userAction: {
+                    surfaceId: surfaceId,
+                    name: evt.detail.action.name,
+                    sourceComponentId: target.id,
+                    timestamp: new Date().toISOString(),
+                    context,
+                  },
+                }
 
-
-              await this.#sendAndProcessMessage(message);
-            }}
-                .surfaceId=${surfaceId}
-
-                .processor=${this.#processor}
-                .enableCustomElements=${true}
-              ></a2ui-surface>
-            </div>`;
-        }
+                await this.#sendAndProcessMessage(message)
+              }}
+              .surfaceId=${surfaceId}
+              .processor=${this.#processor}
+              .enableCustomElements=${true}
+            ></a2ui-surface>
+          </div>`
+        },
       )}
-    </section>`;
+    </section>`
   }
 
   async #sendAndProcessMessage(request: v0_8.Types.A2UIClientEventMessage) {
-    this.#requesting = true;
-    const messages = await this.#sendMessage(request);
+    this.#requesting = true
+    const messages = await this.#sendMessage(request)
 
-    this.#lastMessages = messages;
+    this.#lastMessages = messages
 
     // this.#processor.clearSurfaces(); // Removed to allow partial updates
-    this.#processor.processMessages(messages);
-    this.renderVersion++; // Force re-render of surfaces
+    this.#processor.processMessages(messages)
+    this.renderVersion++ // Force re-render of surfaces
 
-    const cardSurface = this.#processor.getSurfaces().get('contact-card');
+    const cardSurface = this.#processor.getSurfaces().get('contact-card')
     if (cardSurface) {
       // Deeply log the data model for the card
     }
   }
 
-  async #sendMessage(
-    message: v0_8.Types.A2UIClientEventMessage
-  ): Promise<v0_8.Types.ServerToClientMessage[]> {
+  async #sendMessage(message: v0_8.Types.A2UIClientEventMessage): Promise<v0_8.Types.ServerToClientMessage[]> {
     try {
-      this.#requesting = true;
-      const response = await this.#a2uiClient.send(message);
+      this.#requesting = true
+      const response = await this.#a2uiClient.send(message)
 
-      this.#requesting = false;
+      this.#requesting = false
 
-      return response;
+      return response
     } catch (err) {
-      this.snackbar(err as string, SnackType.ERROR);
+      this.snackbar(err as string, SnackType.ERROR)
     } finally {
-      this.#requesting = false;
+      this.#requesting = false
     }
 
-    return [];
+    return []
   }
 
   snackbar(
@@ -408,7 +379,7 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
     actions: SnackbarAction[] = [],
     persistent = false,
     id = globalThis.crypto.randomUUID(),
-    replaceAll = false
+    replaceAll = false,
   ) {
     if (!this.#snackbar) {
       this.#pendingSnackbarMessages.push({
@@ -420,8 +391,8 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
           actions,
         },
         replaceAll,
-      });
-      return;
+      })
+      return
     }
 
     return this.#snackbar.show(
@@ -432,15 +403,15 @@ export class A2UIContactFinder extends SignalWatcher(LitElement) {
         persistent,
         actions,
       },
-      replaceAll
-    );
+      replaceAll,
+    )
   }
 
   unsnackbar(id?: SnackbarUUID) {
     if (!this.#snackbar) {
-      return;
+      return
     }
 
-    this.#snackbar.hide(id);
+    this.#snackbar.hide(id)
   }
 }

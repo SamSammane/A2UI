@@ -29,9 +29,9 @@ import {
   SurfaceID,
   SurfaceUpdateMessage,
   MessageProcessor,
-} from "../types/types.js";
-import { A2uiMessageSchema } from "../schema/server-to-client.js";
-import { A2uiStateError, A2uiValidationError } from "../errors.js";
+} from '../types/types.js'
+import { A2uiMessageSchema } from '../schema/server-to-client.js'
+import { A2uiStateError, A2uiValidationError } from '../errors.js'
 import {
   isComponentArrayReference,
   isObject,
@@ -54,72 +54,63 @@ import {
   isResolvedText,
   isResolvedTextField,
   isResolvedVideo,
-} from "./guards.js";
+} from './guards.js'
 
 /**
  * Processes and consolidates A2UIProtocolMessage objects into a structured,
  * hierarchical model of UI surfaces.
  */
 export class A2uiMessageProcessor implements MessageProcessor {
-  static readonly DEFAULT_SURFACE_ID = "@default";
+  static readonly DEFAULT_SURFACE_ID = '@default'
 
-  private mapCtor: MapConstructor = Map;
-  private arrayCtor: ArrayConstructor = Array;
-  private setCtor: SetConstructor = Set;
-  private objCtor: ObjectConstructor = Object;
-  private surfaces: Map<SurfaceID, Surface>;
+  private mapCtor: MapConstructor = Map
+  private arrayCtor: ArrayConstructor = Array
+  private setCtor: SetConstructor = Set
+  private objCtor: ObjectConstructor = Object
+  private surfaces: Map<SurfaceID, Surface>
 
   constructor(
     readonly opts: {
-      mapCtor: MapConstructor;
-      arrayCtor: ArrayConstructor;
-      setCtor: SetConstructor;
-      objCtor: ObjectConstructor;
+      mapCtor: MapConstructor
+      arrayCtor: ArrayConstructor
+      setCtor: SetConstructor
+      objCtor: ObjectConstructor
     } = { mapCtor: Map, arrayCtor: Array, setCtor: Set, objCtor: Object },
   ) {
-    this.arrayCtor = opts.arrayCtor;
-    this.mapCtor = opts.mapCtor;
-    this.setCtor = opts.setCtor;
-    this.objCtor = opts.objCtor;
+    this.arrayCtor = opts.arrayCtor
+    this.mapCtor = opts.mapCtor
+    this.setCtor = opts.setCtor
+    this.objCtor = opts.objCtor
 
-    this.surfaces = new opts.mapCtor();
+    this.surfaces = new opts.mapCtor()
   }
 
   getSurfaces(): ReadonlyMap<string, Surface> {
-    return this.surfaces;
+    return this.surfaces
   }
 
   clearSurfaces() {
-    this.surfaces.clear();
+    this.surfaces.clear()
   }
 
   processMessages(messages: ServerToClientMessage[]): void {
     for (const rawMessage of messages) {
-      const message = A2uiMessageSchema.parse(rawMessage);
+      const message = A2uiMessageSchema.parse(rawMessage)
 
       if (message.beginRendering) {
-        this.handleBeginRendering(
-          message.beginRendering,
-          message.beginRendering.surfaceId,
-        );
+        this.handleBeginRendering(message.beginRendering, message.beginRendering.surfaceId)
       }
 
       if (message.surfaceUpdate) {
-        this.handleSurfaceUpdate(
-          message.surfaceUpdate,
-          message.surfaceUpdate.surfaceId,
-        );
+        this.handleSurfaceUpdate(message.surfaceUpdate, message.surfaceUpdate.surfaceId)
       }
 
       if (message.dataModelUpdate) {
-        this.handleDataModelUpdate(
-          message.dataModelUpdate,
-          message.dataModelUpdate.surfaceId,
-        );
+        this.handleDataModelUpdate(message.dataModelUpdate, message.dataModelUpdate.surfaceId)
       }
 
       if (message.deleteSurface) {
-        this.handleDeleteSurface(message.deleteSurface);
+        this.handleDeleteSurface(message.deleteSurface)
       }
     }
   }
@@ -134,21 +125,21 @@ export class A2uiMessageProcessor implements MessageProcessor {
     relativePath: string,
     surfaceId = A2uiMessageProcessor.DEFAULT_SURFACE_ID,
   ): DataValue | null {
-    const surface = this.getOrCreateSurface(surfaceId);
-    if (!surface) return null;
+    const surface = this.getOrCreateSurface(surfaceId)
+    if (!surface) return null
 
-    let finalPath: string;
+    let finalPath: string
 
     // The special `.` path means the final path is the node's data context
     // path and so we return the dataContextPath as-is.
-    if (relativePath === "." || relativePath === "") {
-      finalPath = node.dataContextPath ?? "/";
+    if (relativePath === '.' || relativePath === '') {
+      finalPath = node.dataContextPath ?? '/'
     } else {
       // For all other paths, resolve them against the node's context.
-      finalPath = this.resolvePath(relativePath, node.dataContextPath);
+      finalPath = this.resolvePath(relativePath, node.dataContextPath)
     }
 
-    return this.getDataByPath(surface.dataModel, finalPath);
+    return this.getDataByPath(surface.dataModel, finalPath)
   }
 
   setData(
@@ -158,72 +149,64 @@ export class A2uiMessageProcessor implements MessageProcessor {
     surfaceId = A2uiMessageProcessor.DEFAULT_SURFACE_ID,
   ): void {
     if (!node) {
-      console.warn("No component node set");
-      return;
+      console.warn('No component node set')
+      return
     }
 
-    const surface = this.getOrCreateSurface(surfaceId);
-    if (!surface) return;
+    const surface = this.getOrCreateSurface(surfaceId)
+    if (!surface) return
 
-    let finalPath: string;
+    let finalPath: string
 
     // The special `.` path means the final path is the node's data context
     // path and so we return the dataContextPath as-is.
-    if (relativePath === "." || relativePath === "") {
-      finalPath = node.dataContextPath ?? "/";
+    if (relativePath === '.' || relativePath === '') {
+      finalPath = node.dataContextPath ?? '/'
     } else {
       // For all other paths, resolve them against the node's context.
-      finalPath = this.resolvePath(relativePath, node.dataContextPath);
+      finalPath = this.resolvePath(relativePath, node.dataContextPath)
     }
 
-    this.setDataByPath(surface.dataModel, finalPath, value);
+    this.setDataByPath(surface.dataModel, finalPath, value)
   }
 
   resolvePath(path: string, dataContextPath?: string): string {
     // If the path is absolute, it overrides any context.
-    if (path.startsWith("/")) {
-      return path;
+    if (path.startsWith('/')) {
+      return path
     }
 
-    if (dataContextPath && dataContextPath !== "/") {
+    if (dataContextPath && dataContextPath !== '/') {
       // Ensure there's exactly one slash between the context and the path.
-      return dataContextPath.endsWith("/")
-        ? `${dataContextPath}${path}`
-        : `${dataContextPath}/${path}`;
+      return dataContextPath.endsWith('/') ? `${dataContextPath}${path}` : `${dataContextPath}/${path}`
     }
 
     // Fallback for no context or root context: make it an absolute path.
-    return `/${path}`;
+    return `/${path}`
   }
 
   private parseIfJsonString(value: DataValue): DataValue {
-    if (typeof value !== "string") {
-      return value;
+    if (typeof value !== 'string') {
+      return value
     }
 
-    const trimmedValue = value.trim();
+    const trimmedValue = value.trim()
     if (
-      (trimmedValue.startsWith("{") && trimmedValue.endsWith("}")) ||
-      (trimmedValue.startsWith("[") && trimmedValue.endsWith("]"))
+      (trimmedValue.startsWith('{') && trimmedValue.endsWith('}')) ||
+      (trimmedValue.startsWith('[') && trimmedValue.endsWith(']'))
     ) {
       try {
         // It looks like JSON, attempt to parse it.
-        return JSON.parse(value);
+        return JSON.parse(value)
       } catch (e) {
         // It looked like JSON but wasn't. Keep the original string.
-        console.warn(
-          `Failed to parse potential JSON string: "${value.substring(
-            0,
-            50,
-          )}..."`,
-          e,
-        );
-        return value; // Return original string
+        console.warn(`Failed to parse potential JSON string: "${value.substring(0, 50)}..."`, e)
+        return value // Return original string
       }
     }
 
     // It's a string, but not JSON-like.
-    return value;
+    return value
   }
 
   /**
@@ -232,117 +215,110 @@ export class A2uiMessageProcessor implements MessageProcessor {
    * appear to be stringified JSON.
    */
   private convertKeyValueArrayToMap(arr: DataArray): DataMap {
-    const map = new this.mapCtor<string, DataValue>();
+    const map = new this.mapCtor<string, DataValue>()
     for (const item of arr) {
-      if (!isObject(item) || !("key" in item)) continue;
+      if (!isObject(item) || !('key' in item)) continue
 
-      const key = item.key as string;
+      const key = item.key as string
 
       // Find the value, which is in a property prefixed with "value".
-      const valueKey = this.findValueKey(item);
-      if (!valueKey) continue;
+      const valueKey = this.findValueKey(item)
+      if (!valueKey) continue
 
-      let value: DataValue = item[valueKey];
+      let value: DataValue = item[valueKey]
       // It's a valueMap. We must recursively convert it.
-      if (valueKey === "valueMap" && Array.isArray(value)) {
-        value = this.convertKeyValueArrayToMap(value);
-      } else if (typeof value === "string") {
-        value = this.parseIfJsonString(value);
+      if (valueKey === 'valueMap' && Array.isArray(value)) {
+        value = this.convertKeyValueArrayToMap(value)
+      } else if (typeof value === 'string') {
+        value = this.parseIfJsonString(value)
       }
 
-      this.setDataByPath(map, key, value);
+      this.setDataByPath(map, key, value)
     }
-    return map;
+    return map
   }
 
   private setDataByPath(root: DataMap, path: string, value: DataValue): void {
     // Check if the incoming value is the special key-value array format.
-    if (
-      Array.isArray(value) &&
-      (value.length === 0 || (isObject(value[0]) && "key" in value[0]))
-    ) {
+    if (Array.isArray(value) && (value.length === 0 || (isObject(value[0]) && 'key' in value[0]))) {
       // Check for "set primitive at path" convention:
       // path: "/messages/123", contents: [{ key: ".", valueString: "hi" }]
-      if (value.length === 1 && isObject(value[0]) && value[0].key === ".") {
-        const item = value[0];
-        const valueKey = this.findValueKey(item);
+      if (value.length === 1 && isObject(value[0]) && value[0].key === '.') {
+        const item = value[0]
+        const valueKey = this.findValueKey(item)
 
         if (valueKey) {
           // Extract the primitive value
-          value = item[valueKey];
+          value = item[valueKey]
 
           // We must still process this value in case it's a valueMap or
           // a JSON string.
-          if (valueKey === "valueMap" && Array.isArray(value)) {
-            value = this.convertKeyValueArrayToMap(value);
-          } else if (typeof value === "string") {
-            value = this.parseIfJsonString(value);
+          if (valueKey === 'valueMap' && Array.isArray(value)) {
+            value = this.convertKeyValueArrayToMap(value)
+          } else if (typeof value === 'string') {
+            value = this.parseIfJsonString(value)
           }
           // Now, `value` is the primitive (e.g., "hi"), and we continue
           // the function.
         } else {
           // Malformed, but fall back to existing behavior.
-          value = this.convertKeyValueArrayToMap(value);
+          value = this.convertKeyValueArrayToMap(value)
         }
       } else {
-        value = this.convertKeyValueArrayToMap(value);
+        value = this.convertKeyValueArrayToMap(value)
       }
     }
 
     const segments = this.normalizePath(path)
-      .split("/")
-      .filter((s) => s);
+      .split('/')
+      .filter((s) => s)
     if (segments.length === 0) {
       // Root data can either be a Map or an Object. If we receive an Object,
       // however, we will normalize it to a proper Map.
       if (value instanceof Map || isObject(value)) {
         // Normalize an Object to a Map.
         if (!(value instanceof Map) && isObject(value)) {
-          value = new this.mapCtor(Object.entries(value));
+          value = new this.mapCtor(Object.entries(value))
         }
 
-        root.clear();
+        root.clear()
         for (const [key, v] of value.entries()) {
-          root.set(key, v);
+          root.set(key, v)
         }
       } else {
-        console.error("Cannot set root of DataModel to a non-Map value.");
+        console.error('Cannot set root of DataModel to a non-Map value.')
       }
-      return;
+      return
     }
 
-    let current: DataMap | DataArray = root;
+    let current: DataMap | DataArray = root
     for (let i = 0; i < segments.length - 1; i++) {
-      const segment = segments[i];
-      let target: DataValue | undefined;
+      const segment = segments[i]
+      let target: DataValue | undefined
 
       if (current instanceof Map) {
-        target = current.get(segment);
+        target = current.get(segment)
       } else if (Array.isArray(current) && /^\d+$/.test(segment)) {
-        target = current[parseInt(segment, 10)];
+        target = current[parseInt(segment, 10)]
       }
 
-      if (
-        target === undefined ||
-        typeof target !== "object" ||
-        target === null
-      ) {
-        target = new this.mapCtor();
+      if (target === undefined || typeof target !== 'object' || target === null) {
+        target = new this.mapCtor()
         if (current instanceof this.mapCtor) {
-          current.set(segment, target);
+          current.set(segment, target)
         } else if (Array.isArray(current)) {
-          current[parseInt(segment, 10)] = target;
+          current[parseInt(segment, 10)] = target
         }
       }
-      current = target as DataMap | DataArray;
+      current = target as DataMap | DataArray
     }
 
-    const finalSegment = segments[segments.length - 1];
-    const storedValue = value;
+    const finalSegment = segments[segments.length - 1]
+    const storedValue = value
     if (current instanceof this.mapCtor) {
-      current.set(finalSegment, storedValue);
+      current.set(finalSegment, storedValue)
     } else if (Array.isArray(current) && /^\d+$/.test(finalSegment)) {
-      current[parseInt(finalSegment, 10)] = storedValue;
+      current[parseInt(finalSegment, 10)] = storedValue
     }
   }
 
@@ -354,40 +330,40 @@ export class A2uiMessageProcessor implements MessageProcessor {
    */
   private normalizePath(path: string): string {
     // 1. Replace all bracket accessors `[index]` with dot accessors `.index`
-    const dotPath = path.replace(/\[(\d+)\]/g, ".$1");
+    const dotPath = path.replace(/\[(\d+)\]/g, '.$1')
 
     // 2. Split by dots
-    const segments = dotPath.split(".");
+    const segments = dotPath.split('.')
 
     // 3. Join with slashes and ensure it starts with a slash
-    return "/" + segments.filter((s) => s.length > 0).join("/");
+    return '/' + segments.filter((s) => s.length > 0).join('/')
   }
 
   private getDataByPath(root: DataMap, path: string): DataValue | null {
     const segments = this.normalizePath(path)
-      .split("/")
-      .filter((s) => s);
+      .split('/')
+      .filter((s) => s)
 
-    let current: DataValue = root;
+    let current: DataValue = root
     for (const segment of segments) {
-      if (current === undefined || current === null) return null;
+      if (current === undefined || current === null) return null
 
       if (current instanceof Map) {
-        current = current.get(segment) as DataMap;
+        current = current.get(segment) as DataMap
       } else if (Array.isArray(current) && /^\d+$/.test(segment)) {
-        current = current[parseInt(segment, 10)];
+        current = current[parseInt(segment, 10)]
       } else if (isObject(current)) {
-        current = current[segment];
+        current = current[segment]
       } else {
         // If we need to traverse deeper but `current` is a primitive, the path is invalid.
-        return null;
+        return null
       }
     }
-    return current;
+    return current
   }
 
   private getOrCreateSurface(surfaceId: string): Surface {
-    let surface: Surface | undefined = this.surfaces.get(surfaceId);
+    let surface: Surface | undefined = this.surfaces.get(surfaceId)
     if (!surface) {
       surface = new this.objCtor({
         rootComponentId: null,
@@ -395,47 +371,38 @@ export class A2uiMessageProcessor implements MessageProcessor {
         dataModel: new this.mapCtor(),
         components: new this.mapCtor(),
         styles: new this.objCtor(),
-      }) as Surface;
+      }) as Surface
 
-      this.surfaces.set(surfaceId, surface);
+      this.surfaces.set(surfaceId, surface)
     }
 
-    return surface;
+    return surface
   }
 
-  private handleBeginRendering(
-    message: BeginRenderingMessage,
-    surfaceId: SurfaceID,
-  ): void {
-    const surface = this.getOrCreateSurface(surfaceId);
-    surface.rootComponentId = message.root;
-    surface.styles = message.styles ?? {};
-    this.rebuildComponentTree(surface);
+  private handleBeginRendering(message: BeginRenderingMessage, surfaceId: SurfaceID): void {
+    const surface = this.getOrCreateSurface(surfaceId)
+    surface.rootComponentId = message.root
+    surface.styles = message.styles ?? {}
+    this.rebuildComponentTree(surface)
   }
 
-  private handleSurfaceUpdate(
-    message: SurfaceUpdateMessage,
-    surfaceId: SurfaceID,
-  ): void {
-    const surface = this.getOrCreateSurface(surfaceId);
+  private handleSurfaceUpdate(message: SurfaceUpdateMessage, surfaceId: SurfaceID): void {
+    const surface = this.getOrCreateSurface(surfaceId)
     for (const component of message.components) {
-      surface.components.set(component.id, component);
+      surface.components.set(component.id, component)
     }
-    this.rebuildComponentTree(surface);
+    this.rebuildComponentTree(surface)
   }
 
-  private handleDataModelUpdate(
-    message: DataModelUpdate,
-    surfaceId: SurfaceID,
-  ): void {
-    const surface = this.getOrCreateSurface(surfaceId);
-    const path = message.path ?? "/";
-    this.setDataByPath(surface.dataModel, path, message.contents);
-    this.rebuildComponentTree(surface);
+  private handleDataModelUpdate(message: DataModelUpdate, surfaceId: SurfaceID): void {
+    const surface = this.getOrCreateSurface(surfaceId)
+    const path = message.path ?? '/'
+    this.setDataByPath(surface.dataModel, path, message.contents)
+    this.rebuildComponentTree(surface)
   }
 
   private handleDeleteSurface(message: DeleteSurfaceMessage): void {
-    this.surfaces.delete(message.surfaceId);
+    this.surfaces.delete(message.surfaceId)
   }
 
   /**
@@ -448,24 +415,24 @@ export class A2uiMessageProcessor implements MessageProcessor {
    */
   private rebuildComponentTree(surface: Surface): void {
     if (!surface.rootComponentId) {
-      surface.componentTree = null;
-      return;
+      surface.componentTree = null
+      return
     }
 
     // Track visited nodes to avoid circular references.
-    const visited = new this.setCtor<string>();
+    const visited = new this.setCtor<string>()
     surface.componentTree = this.buildNodeRecursive(
       surface.rootComponentId,
       surface,
       visited,
-      "/",
-      "", // Initial idSuffix.
-    );
+      '/',
+      '', // Initial idSuffix.
+    )
   }
 
   /** Finds a value key in a map. */
   private findValueKey(value: Record<string, unknown>): string | undefined {
-    return Object.keys(value).find((k) => k.startsWith("value"));
+    return Object.keys(value).find((k) => k.startsWith('value'))
   }
 
   /**
@@ -476,45 +443,36 @@ export class A2uiMessageProcessor implements MessageProcessor {
     surface: Surface,
     visited: Set<string>,
     dataContextPath: string,
-    idSuffix = "",
+    idSuffix = '',
   ): AnyComponentNode | null {
-    const fullId = `${baseComponentId}${idSuffix}`; // Construct the full ID
-    const { components } = surface;
+    const fullId = `${baseComponentId}${idSuffix}` // Construct the full ID
+    const { components } = surface
 
     if (!components.has(baseComponentId)) {
-      return null;
+      return null
     }
 
     if (visited.has(fullId)) {
-      throw new A2uiStateError(
-        `Circular dependency for component "${fullId}".`,
-      );
+      throw new A2uiStateError(`Circular dependency for component "${fullId}".`)
     }
 
-    visited.add(fullId);
+    visited.add(fullId)
 
-    const componentData = components.get(baseComponentId)!;
-    const componentProps = componentData.component ?? {};
-    const componentType = Object.keys(componentProps)[0];
-    const unresolvedProperties =
-      componentProps[componentType as keyof typeof componentProps];
+    const componentData = components.get(baseComponentId)!
+    const componentProps = componentData.component ?? {}
+    const componentType = Object.keys(componentProps)[0]
+    const unresolvedProperties = componentProps[componentType as keyof typeof componentProps]
 
     // Manually build the resolvedProperties object by resolving each value in
     // the component's properties.
-    const resolvedProperties: ResolvedMap = new this.objCtor() as ResolvedMap;
+    const resolvedProperties: ResolvedMap = new this.objCtor() as ResolvedMap
     if (isObject(unresolvedProperties)) {
       for (const [key, value] of Object.entries(unresolvedProperties)) {
-        resolvedProperties[key] = this.resolvePropertyValue(
-          value,
-          surface,
-          visited,
-          dataContextPath,
-          idSuffix,
-        );
+        resolvedProperties[key] = this.resolvePropertyValue(value, surface, visited, dataContextPath, idSuffix)
       }
     }
 
-    visited.delete(fullId);
+    visited.delete(fullId)
 
     // Now that we have the resolved properties in place we can go ahead and
     // ensure that they meet expectations in terms of types and so forth,
@@ -522,226 +480,190 @@ export class A2uiMessageProcessor implements MessageProcessor {
     const baseNode = {
       id: fullId,
       dataContextPath,
-      weight: componentData.weight ?? "initial",
-    };
+      weight: componentData.weight ?? 'initial',
+    }
     switch (componentType) {
-      case "Text":
+      case 'Text':
         if (!isResolvedText(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Text",
+          type: 'Text',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Image":
+      case 'Image':
         if (!isResolvedImage(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Image",
+          type: 'Image',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Icon":
+      case 'Icon':
         if (!isResolvedIcon(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Icon",
+          type: 'Icon',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Video":
+      case 'Video':
         if (!isResolvedVideo(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Video",
+          type: 'Video',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "AudioPlayer":
+      case 'AudioPlayer':
         if (!isResolvedAudioPlayer(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "AudioPlayer",
+          type: 'AudioPlayer',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Row":
+      case 'Row':
         if (!isResolvedRow(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
 
         return new this.objCtor({
           ...baseNode,
-          type: "Row",
+          type: 'Row',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Column":
+      case 'Column':
         if (!isResolvedColumn(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
 
         return new this.objCtor({
           ...baseNode,
-          type: "Column",
+          type: 'Column',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "List":
+      case 'List':
         if (!isResolvedList(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "List",
+          type: 'List',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Card":
+      case 'Card':
         if (!isResolvedCard(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Card",
+          type: 'Card',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Tabs":
+      case 'Tabs':
         if (!isResolvedTabs(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Tabs",
+          type: 'Tabs',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Divider":
+      case 'Divider':
         if (!isResolvedDivider(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Divider",
+          type: 'Divider',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Modal":
+      case 'Modal':
         if (!isResolvedModal(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Modal",
+          type: 'Modal',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Button":
+      case 'Button':
         if (!isResolvedButton(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Button",
+          type: 'Button',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "CheckBox":
+      case 'CheckBox':
         if (!isResolvedCheckbox(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "CheckBox",
+          type: 'CheckBox',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "TextField":
+      case 'TextField':
         if (!isResolvedTextField(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "TextField",
+          type: 'TextField',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "DateTimeInput":
+      case 'DateTimeInput':
         if (!isResolvedDateTimeInput(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "DateTimeInput",
+          type: 'DateTimeInput',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "MultipleChoice":
+      case 'MultipleChoice':
         if (!isResolvedMultipleChoice(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "MultipleChoice",
+          type: 'MultipleChoice',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
-      case "Slider":
+      case 'Slider':
         if (!isResolvedSlider(resolvedProperties)) {
-          throw new A2uiValidationError(
-            `Invalid data; expected ${componentType}`,
-          );
+          throw new A2uiValidationError(`Invalid data; expected ${componentType}`)
         }
         return new this.objCtor({
           ...baseNode,
-          type: "Slider",
+          type: 'Slider',
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
 
       default:
         // Catch-all for other custom component types.
@@ -749,7 +671,7 @@ export class A2uiMessageProcessor implements MessageProcessor {
           ...baseNode,
           type: componentType,
           properties: resolvedProperties,
-        }) as AnyComponentNode;
+        }) as AnyComponentNode
     }
   }
 
@@ -763,54 +685,35 @@ export class A2uiMessageProcessor implements MessageProcessor {
     surface: Surface,
     visited: Set<string>,
     dataContextPath: string,
-    idSuffix = "",
+    idSuffix = '',
   ): ResolvedValue {
     // 1. If it's a string that matches a component ID, build that node.
-    if (typeof value === "string" && surface.components.has(value)) {
-      return this.buildNodeRecursive(
-        value,
-        surface,
-        visited,
-        dataContextPath,
-        idSuffix,
-      );
+    if (typeof value === 'string' && surface.components.has(value)) {
+      return this.buildNodeRecursive(value, surface, visited, dataContextPath, idSuffix)
     }
 
     // 2. If it's a ComponentArrayReference (e.g., a `children` property),
     //    resolve the list and return an array of nodes.
     if (isComponentArrayReference(value)) {
       if (value.explicitList) {
-        return value.explicitList.map((id) =>
-          this.buildNodeRecursive(
-            id,
-            surface,
-            visited,
-            dataContextPath,
-            idSuffix,
-          ),
-        );
+        return value.explicitList.map((id) => this.buildNodeRecursive(id, surface, visited, dataContextPath, idSuffix))
       }
 
       if (value.template) {
-        const fullDataPath = this.resolvePath(
-          value.template.dataBinding,
-          dataContextPath,
-        );
-        const data = this.getDataByPath(surface.dataModel, fullDataPath);
-        const template = value.template;
+        const fullDataPath = this.resolvePath(value.template.dataBinding, dataContextPath)
+        const data = this.getDataByPath(surface.dataModel, fullDataPath)
+        const template = value.template
 
         // Handle Array data.
         if (Array.isArray(data)) {
           return data.map((_, index) => {
             // Create a synthetic ID based on the template ID and the
             // full index path of the data (e.g., template-id:0:1)
-            const parentIndices = dataContextPath
-              .split("/")
-              .filter((segment) => /^\d+$/.test(segment));
+            const parentIndices = dataContextPath.split('/').filter((segment) => /^\d+$/.test(segment))
 
-            const newIndices = [...parentIndices, index];
-            const newSuffix = `:${newIndices.join(":")}`;
-            const childDataContextPath = `${fullDataPath}/${index}`;
+            const newIndices = [...parentIndices, index]
+            const newSuffix = `:${newIndices.join(':')}`
+            const childDataContextPath = `${fullDataPath}/${index}`
 
             return this.buildNodeRecursive(
               template.componentId, // baseId
@@ -818,16 +721,16 @@ export class A2uiMessageProcessor implements MessageProcessor {
               visited,
               childDataContextPath,
               newSuffix, // new suffix
-            );
-          });
+            )
+          })
         }
 
         // Handle Map data.
-        const mapCtor = this.mapCtor;
+        const mapCtor = this.mapCtor
         if (data instanceof mapCtor) {
           return Array.from(data.keys(), (key) => {
-            const newSuffix = `:${key}`;
-            const childDataContextPath = `${fullDataPath}/${key}`;
+            const newSuffix = `:${key}`
+            const childDataContextPath = `${fullDataPath}/${key}`
 
             return this.buildNodeRecursive(
               template.componentId, // baseId
@@ -835,59 +738,45 @@ export class A2uiMessageProcessor implements MessageProcessor {
               visited,
               childDataContextPath,
               newSuffix, // new suffix
-            );
-          });
+            )
+          })
         }
 
         // Return empty array if the data is not ready yet.
-        return new this.arrayCtor();
+        return new this.arrayCtor()
       }
     }
 
     // 3. If it's a plain array, resolve each of its items.
     if (Array.isArray(value)) {
-      return value.map((item) =>
-        this.resolvePropertyValue(
-          item,
-          surface,
-          visited,
-          dataContextPath,
-          idSuffix,
-        ),
-      );
+      return value.map((item) => this.resolvePropertyValue(item, surface, visited, dataContextPath, idSuffix))
     }
 
     // 4. If it's a plain object, resolve each of its properties.
     if (isObject(value)) {
-      const newObj: ResolvedMap = new this.objCtor() as ResolvedMap;
+      const newObj: ResolvedMap = new this.objCtor() as ResolvedMap
       for (const [key, propValue] of Object.entries(value)) {
         // Special case for paths. Here we might get /item/ or ./ on the front
         // of the path which isn't what we want. In this case we check the
         // dataContextPath and if 1) it's not the default and 2) we also see the
         // path beginning with /item/ or ./we trim it.
-        let propertyValue = propValue;
-        if (isPath(key, propValue) && dataContextPath !== "/") {
+        let propertyValue = propValue
+        if (isPath(key, propValue) && dataContextPath !== '/') {
           propertyValue = propValue
-            .replace(/^\.?\/item/, "")
-            .replace(/^\.?\/text/, "")
-            .replace(/^\.?\/label/, "")
-            .replace(/^\.?\//, "");
-          newObj[key] = propertyValue as ResolvedValue;
-          continue;
+            .replace(/^\.?\/item/, '')
+            .replace(/^\.?\/text/, '')
+            .replace(/^\.?\/label/, '')
+            .replace(/^\.?\//, '')
+          newObj[key] = propertyValue as ResolvedValue
+          continue
         }
 
-        newObj[key] = this.resolvePropertyValue(
-          propertyValue,
-          surface,
-          visited,
-          dataContextPath,
-          idSuffix,
-        );
+        newObj[key] = this.resolvePropertyValue(propertyValue, surface, visited, dataContextPath, idSuffix)
       }
-      return newObj;
+      return newObj
     }
 
     // 5. Otherwise, it's a primitive value.
-    return value as ResolvedValue;
+    return value as ResolvedValue
   }
 }

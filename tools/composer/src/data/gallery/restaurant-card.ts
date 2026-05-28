@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 20. Restaurant Card
 export const RESTAURANT_CARD_WIDGET: Widget = {
@@ -177,6 +177,6 @@ export const RESTAURANT_CARD_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const RESTAURANT_CARD_GALLERY = { widget: RESTAURANT_CARD_WIDGET, height: 340 };
+export const RESTAURANT_CARD_GALLERY = { widget: RESTAURANT_CARD_WIDGET, height: 340 }

@@ -24,7 +24,7 @@ const opacityBehavior = `
     &:focus {
       opacity: 1;
     }
-  }`;
+  }`
 
 export const behavior = `
   ${new Array(21)
@@ -33,9 +33,9 @@ export const behavior = `
       return `.behavior-ho-${idx * 5} {
           --opacity: ${idx / 20};
           ${opacityBehavior}
-        }`;
+        }`
     })
-    .join("\n")}
+    .join('\n')}
 
   .behavior-o-s {
     overflow: scroll;
@@ -52,4 +52,4 @@ export const behavior = `
   .behavior-sw-n {
     scrollbar-width: none;
   }
-`;
+`

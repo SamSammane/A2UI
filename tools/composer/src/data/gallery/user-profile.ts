@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 export const USER_PROFILE_WIDGET: Widget = {
   id: 'gallery-user-profile',
@@ -225,9 +225,9 @@ export const USER_PROFILE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
 export const USER_PROFILE_GALLERY = {
   widget: USER_PROFILE_WIDGET,
   height: 300,
-};
+}

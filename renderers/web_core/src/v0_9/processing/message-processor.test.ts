@@ -14,346 +14,346 @@
  * limitations under the License.
  */
 
-import assert from "node:assert";
-import { describe, it, beforeEach } from "node:test";
-import { MessageProcessor } from "./message-processor.js";
-import { Catalog, ComponentApi } from "../catalog/types.js";
+import assert from 'node:assert'
+import { describe, it, beforeEach } from 'node:test'
+import { MessageProcessor } from './message-processor.js'
+import { Catalog, ComponentApi } from '../catalog/types.js'
 
-describe("MessageProcessor", () => {
-  let processor: MessageProcessor<ComponentApi>;
-  let testCatalog: Catalog<ComponentApi>;
-  let actions: any[] = [];
+describe('MessageProcessor', () => {
+  let processor: MessageProcessor<ComponentApi>
+  let testCatalog: Catalog<ComponentApi>
+  let actions: any[] = []
 
   beforeEach(() => {
-    actions = [];
-    testCatalog = new Catalog("test-catalog", []);
+    actions = []
+    testCatalog = new Catalog('test-catalog', [])
     processor = new MessageProcessor<ComponentApi>([testCatalog], async (a) => {
-      actions.push(a);
-    });
-  });
+      actions.push(a)
+    })
+  })
 
-  it("creates surface", () => {
+  it('creates surface', () => {
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         createSurface: {
-          surfaceId: "s1",
-          catalogId: "test-catalog",
+          surfaceId: 's1',
+          catalogId: 'test-catalog',
           theme: {},
         },
       },
-    ]);
-    const surface = processor.model.getSurface("s1");
-    assert.ok(surface);
-    assert.strictEqual(surface.id, "s1");
-  });
+    ])
+    const surface = processor.model.getSurface('s1')
+    assert.ok(surface)
+    assert.strictEqual(surface.id, 's1')
+  })
 
-  it("updates components on correct surface", () => {
+  it('updates components on correct surface', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateComponents: {
-          surfaceId: "s1",
-          components: [{ id: "root", component: "Box" }],
+          surfaceId: 's1',
+          components: [{ id: 'root', component: 'Box' }],
         },
       },
-    ]);
+    ])
 
-    const surface = processor.model.getSurface("s1");
-    assert.ok(surface?.componentsModel.get("root"));
-  });
+    const surface = processor.model.getSurface('s1')
+    assert.ok(surface?.componentsModel.get('root'))
+  })
 
-  it("updates existing components via message", () => {
+  it('updates existing components via message', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     // Verify component creation.
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateComponents: {
-          surfaceId: "s1",
-          components: [{ id: "btn", component: "Button", label: "Initial" }],
+          surfaceId: 's1',
+          components: [{ id: 'btn', component: 'Button', label: 'Initial' }],
         },
       },
-    ]);
+    ])
 
-    const surface = processor.model.getSurface("s1");
-    const btn = surface?.componentsModel.get("btn");
-    assert.strictEqual(btn?.properties.label, "Initial");
+    const surface = processor.model.getSurface('s1')
+    const btn = surface?.componentsModel.get('btn')
+    assert.strictEqual(btn?.properties.label, 'Initial')
 
     // Verify component update.
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateComponents: {
-          surfaceId: "s1",
-          components: [{ id: "btn", component: "Button", label: "Updated" }],
+          surfaceId: 's1',
+          components: [{ id: 'btn', component: 'Button', label: 'Updated' }],
         },
       },
-    ]);
+    ])
 
-    assert.strictEqual(btn?.properties.label, "Updated");
-  });
+    assert.strictEqual(btn?.properties.label, 'Updated')
+  })
 
-  it("deletes surface", () => {
+  it('deletes surface', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
-    assert.ok(processor.model.getSurface("s1"));
+    ])
+    assert.ok(processor.model.getSurface('s1'))
 
     processor.processMessages([
       {
-        version: "v0.9",
-        deleteSurface: { surfaceId: "s1" },
+        version: 'v0.9',
+        deleteSurface: { surfaceId: 's1' },
       },
-    ]);
-    assert.strictEqual(processor.model.getSurface("s1"), undefined);
-  });
+    ])
+    assert.strictEqual(processor.model.getSurface('s1'), undefined)
+  })
 
-  it("routes data model updates", () => {
+  it('routes data model updates', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateDataModel: {
-          surfaceId: "s1",
-          path: "/foo",
-          value: "bar",
+          surfaceId: 's1',
+          path: '/foo',
+          value: 'bar',
         },
       },
-    ]);
+    ])
 
-    const surface = processor.model.getSurface("s1");
-    assert.strictEqual(surface?.dataModel.get("/foo"), "bar");
-  });
+    const surface = processor.model.getSurface('s1')
+    assert.strictEqual(surface?.dataModel.get('/foo'), 'bar')
+  })
 
-  it("notifies lifecycle listeners", () => {
-    let created: any = null;
-    let deletedId: string | null = null;
+  it('notifies lifecycle listeners', () => {
+    let created: any = null
+    let deletedId: string | null = null
 
     const sub = processor.onSurfaceCreated((s) => {
-      created = s;
-    });
+      created = s
+    })
     const sub2 = processor.onSurfaceDeleted((id) => {
-      deletedId = id;
-    });
+      deletedId = id
+    })
 
     // Verify creation notification.
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
-    assert.ok(created);
-    assert.strictEqual(created.id, "s1");
+    ])
+    assert.ok(created)
+    assert.strictEqual(created.id, 's1')
 
     // Verify deletion notification.
     processor.processMessages([
       {
-        version: "v0.9",
-        deleteSurface: { surfaceId: "s1" },
+        version: 'v0.9',
+        deleteSurface: { surfaceId: 's1' },
       },
-    ]);
-    assert.strictEqual(deletedId, "s1");
+    ])
+    assert.strictEqual(deletedId, 's1')
 
     // Verify unsubscribe stops notifications.
-    created = null;
-    sub.unsubscribe();
+    created = null
+    sub.unsubscribe()
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s2", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's2', catalogId: 'test-catalog' },
       },
-    ]);
-    assert.strictEqual(created, null);
+    ])
+    assert.strictEqual(created, null)
 
-    sub2.unsubscribe();
-  });
-  it("throws on message with multiple update types", () => {
+    sub2.unsubscribe()
+  })
+  it('throws on message with multiple update types', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
-          updateComponents: { surfaceId: "s1", components: [] },
-          updateDataModel: { surfaceId: "s1", path: "/", value: {} },
+          version: 'v0.9',
+          updateComponents: { surfaceId: 's1', components: [] },
+          updateDataModel: { surfaceId: 's1', path: '/', value: {} },
         } as any,
-      ]);
-    }, /Message contains multiple update types/);
-  });
+      ])
+    }, /Message contains multiple update types/)
+  })
 
-  it("throws when creating component without type", () => {
+  it('throws when creating component without type', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
+          version: 'v0.9',
           updateComponents: {
-            surfaceId: "s1",
-            components: [{ id: "comp1", label: "No Type" } as any],
+            surfaceId: 's1',
+            components: [{ id: 'comp1', label: 'No Type' } as any],
           },
         },
-      ]);
-    }, /Cannot create component comp1 without a type/);
-    const surface = processor.model.getSurface("s1");
-    assert.strictEqual(surface?.componentsModel.get("comp1"), undefined);
-  });
+      ])
+    }, /Cannot create component comp1 without a type/)
+    const surface = processor.model.getSurface('s1')
+    assert.strictEqual(surface?.componentsModel.get('comp1'), undefined)
+  })
 
-  it("recreates component when type changes", () => {
+  it('recreates component when type changes', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateComponents: {
-          surfaceId: "s1",
-          components: [{ id: "comp1", component: "Button", label: "Btn" }],
+          surfaceId: 's1',
+          components: [{ id: 'comp1', component: 'Button', label: 'Btn' }],
         },
       },
-    ]);
+    ])
 
-    let surface = processor.model.getSurface("s1");
-    let comp = surface?.componentsModel.get("comp1");
-    assert.strictEqual(comp?.type, "Button");
+    let surface = processor.model.getSurface('s1')
+    let comp = surface?.componentsModel.get('comp1')
+    assert.strictEqual(comp?.type, 'Button')
 
     // Change type to Label
     processor.processMessages([
       {
-        version: "v0.9",
+        version: 'v0.9',
         updateComponents: {
-          surfaceId: "s1",
-          components: [{ id: "comp1", component: "Label", text: "Lbl" }],
+          surfaceId: 's1',
+          components: [{ id: 'comp1', component: 'Label', text: 'Lbl' }],
         },
       },
-    ]);
+    ])
 
-    surface = processor.model.getSurface("s1");
-    comp = surface?.componentsModel.get("comp1");
-    assert.strictEqual(comp?.type, "Label");
-    assert.strictEqual(comp?.properties.text, "Lbl");
-    assert.strictEqual(comp?.properties.label, undefined);
-  });
+    surface = processor.model.getSurface('s1')
+    comp = surface?.componentsModel.get('comp1')
+    assert.strictEqual(comp?.type, 'Label')
+    assert.strictEqual(comp?.properties.text, 'Lbl')
+    assert.strictEqual(comp?.properties.label, undefined)
+  })
 
-  it("throws when catalog not found", () => {
+  it('throws when catalog not found', () => {
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
+          version: 'v0.9',
           createSurface: {
-            surfaceId: "s1",
-            catalogId: "unknown-catalog",
+            surfaceId: 's1',
+            catalogId: 'unknown-catalog',
           },
         },
-      ]);
-    }, /Catalog not found: unknown-catalog/);
-  });
+      ])
+    }, /Catalog not found: unknown-catalog/)
+  })
 
-  it("throws when duplicate surface created", () => {
+  it('throws when duplicate surface created', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
 
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
-          createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+          version: 'v0.9',
+          createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
         },
-      ]);
-    }, /Surface s1 already exists/);
-  });
+      ])
+    }, /Surface s1 already exists/)
+  })
 
-  it("throws when updating non-existent surface", () => {
+  it('throws when updating non-existent surface', () => {
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
+          version: 'v0.9',
           updateComponents: {
-            surfaceId: "unknown-s",
+            surfaceId: 'unknown-s',
             components: [] as any,
           },
         },
-      ]);
-    }, /Surface not found for message: unknown-s/);
-  });
+      ])
+    }, /Surface not found for message: unknown-s/)
+  })
 
-  it("throws when component is missing id", () => {
+  it('throws when component is missing id', () => {
     processor.processMessages([
       {
-        version: "v0.9",
-        createSurface: { surfaceId: "s1", catalogId: "test-catalog" },
+        version: 'v0.9',
+        createSurface: { surfaceId: 's1', catalogId: 'test-catalog' },
       },
-    ]);
+    ])
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
+          version: 'v0.9',
           updateComponents: {
-            surfaceId: "s1",
-            components: [{ component: "Button" } as any],
+            surfaceId: 's1',
+            components: [{ component: 'Button' } as any],
           },
         },
-      ]);
-    }, /missing an 'id'/);
-  });
+      ])
+    }, /missing an 'id'/)
+  })
 
-  it("throws when updating data on non-existent surface", () => {
+  it('throws when updating data on non-existent surface', () => {
     assert.throws(() => {
       processor.processMessages([
         {
-          version: "v0.9",
-          updateDataModel: { surfaceId: "unknown-s", path: "/", value: {} },
+          version: 'v0.9',
+          updateDataModel: { surfaceId: 'unknown-s', path: '/', value: {} },
         },
-      ]);
-    }, /Surface not found for message: unknown-s/);
-  });
+      ])
+    }, /Surface not found for message: unknown-s/)
+  })
 
-  it("resolves paths correctly via resolvePath", () => {
-    assert.strictEqual(processor.resolvePath("/foo", "/bar"), "/foo");
-    assert.strictEqual(processor.resolvePath("foo", "/bar"), "/bar/foo");
-    assert.strictEqual(processor.resolvePath("foo", "/bar/"), "/bar/foo");
-    assert.strictEqual(processor.resolvePath("foo"), "/foo");
-  });
-});
+  it('resolves paths correctly via resolvePath', () => {
+    assert.strictEqual(processor.resolvePath('/foo', '/bar'), '/foo')
+    assert.strictEqual(processor.resolvePath('foo', '/bar'), '/bar/foo')
+    assert.strictEqual(processor.resolvePath('foo', '/bar/'), '/bar/foo')
+    assert.strictEqual(processor.resolvePath('foo'), '/foo')
+  })
+})

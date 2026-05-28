@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 19. Software Purchase Form
 export const SOFTWARE_PURCHASE_WIDGET: Widget = {
@@ -37,7 +37,9 @@ export const SOFTWARE_PURCHASE_WIDGET: Widget = {
       id: 'main-column',
       component: {
         Column: {
-          children: { explicitList: ['title', 'product-name', 'divider1', 'options', 'divider2', 'total-row', 'actions'] },
+          children: {
+            explicitList: ['title', 'product-name', 'divider1', 'options', 'divider2', 'total-row', 'actions'],
+          },
           gap: 'medium',
         },
       },
@@ -220,6 +222,6 @@ export const SOFTWARE_PURCHASE_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const SOFTWARE_PURCHASE_GALLERY = { widget: SOFTWARE_PURCHASE_WIDGET, height: 340 };
+export const SOFTWARE_PURCHASE_GALLERY = { widget: SOFTWARE_PURCHASE_WIDGET, height: 340 }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 22. Shipping Status
 export const SHIPPING_STATUS_WIDGET: Widget = {
@@ -239,6 +239,6 @@ export const SHIPPING_STATUS_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const SHIPPING_STATUS_GALLERY = { widget: SHIPPING_STATUS_WIDGET, height: 320 };
+export const SHIPPING_STATUS_GALLERY = { widget: SHIPPING_STATUS_WIDGET, height: 320 }

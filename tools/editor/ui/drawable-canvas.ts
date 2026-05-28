@@ -14,65 +14,65 @@
  * limitations under the License.
  */
 
-import { LitElement, css, html, nothing, svg, unsafeCSS } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
-import { EnumValue } from "../types/types";
-import { ItemSelect } from "./item-select";
-import { v0_8 } from "@a2ui/lit";
+import { LitElement, css, html, nothing, svg, unsafeCSS } from 'lit'
+import { customElement, query, state } from 'lit/decorators.js'
+import { EnumValue } from '../types/types'
+import { ItemSelect } from './item-select'
+import { v0_8 } from '@a2ui/lit'
 
-type RenderMode = "free" | "line" | "rect";
+type RenderMode = 'free' | 'line' | 'rect'
 interface Path {
-  type: "free";
-  value: string;
+  type: 'free'
+  value: string
 }
 interface Line {
-  type: "line";
-  value: { sx: number; sy: number; dx: number; dy: number };
+  type: 'line'
+  value: { sx: number; sy: number; dx: number; dy: number }
 }
 interface Rect {
-  type: "rect";
+  type: 'rect'
   value: {
-    bx: number;
-    by: number;
-    sx: number;
-    sy: number;
-    dx: number;
-    dy: number;
-  };
+    bx: number
+    by: number
+    sx: number
+    sy: number
+    dx: number
+    dy: number
+  }
 }
-type Shape = Path | Line | Rect;
+type Shape = Path | Line | Rect
 
 function isPath(shape: Shape | null): shape is Path {
-  return shape !== null && shape.type === "free";
+  return shape !== null && shape.type === 'free'
 }
 
 function isLine(shape: Shape | null): shape is Line {
-  return shape !== null && shape.type === "line";
+  return shape !== null && shape.type === 'line'
 }
 
 function isRect(shape: Shape | null): shape is Rect {
-  return shape !== null && shape.type === "rect";
+  return shape !== null && shape.type === 'rect'
 }
 
 const values: EnumValue[] = [
   {
-    id: "free",
-    title: "Freehand",
-    icon: "draw",
+    id: 'free',
+    title: 'Freehand',
+    icon: 'draw',
   },
   {
-    id: "line",
-    title: "Line",
-    icon: "pen_size_1",
+    id: 'line',
+    title: 'Line',
+    icon: 'pen_size_1',
   },
   {
-    id: "rect",
-    title: "Rectangle",
-    icon: "rectangle",
+    id: 'rect',
+    title: 'Rectangle',
+    icon: 'rectangle',
   },
-];
+]
 
-@customElement("drawable-canvas")
+@customElement('drawable-canvas')
 export class DrawableCanvas extends LitElement {
   static styles = [
     unsafeCSS(v0_8.Styles.structuralStyles),
@@ -138,99 +138,97 @@ export class DrawableCanvas extends LitElement {
         --selected-item-height: var(--bb-grid-size-9);
         --selected-item-hover-color: var(--bb-neutral-50);
         --selected-item-border-radius: var(--bb-grid-size-2);
-        --selected-item-font: 400 var(--bb-label-large) /
-          var(--bb-label-line-height-large) var(--bb-font-family);
+        --selected-item-font: 400 var(--bb-label-large) / var(--bb-label-line-height-large) var(--bb-font-family);
         --selected-item-title-padding: 0 var(--bb-grid-size-2) 0 0;
       }
     `,
-  ];
+  ]
 
   @state()
-  accessor #shapes: Shape[] = [];
+  accessor #shapes: Shape[] = []
 
   @state()
-  accessor #currentShape: Shape | null = null;
+  accessor #currentShape: Shape | null = null
 
-  @query("svg")
-  accessor #svg: SVGElement | null = null;
+  @query('svg')
+  accessor #svg: SVGElement | null = null
 
-  #bounds: DOMRect = new DOMRect();
-  #adjustment = new DOMPoint();
+  #bounds: DOMRect = new DOMRect()
+  #adjustment = new DOMPoint()
 
   @state()
   set mode(mode: RenderMode) {
-    this.#mode = mode;
-    localStorage.setItem("drawable-mode", mode);
+    this.#mode = mode
+    localStorage.setItem('drawable-mode', mode)
   }
   get mode() {
-    return this.#mode;
+    return this.#mode
   }
 
-  #mode: RenderMode = "free";
+  #mode: RenderMode = 'free'
 
-  #isDrawing = false;
+  #isDrawing = false
   #resizeObserver = new ResizeObserver(() => {
     if (!this.#svg) {
-      return;
+      return
     }
 
-    const svgBounds = this.#svg.getBoundingClientRect();
+    const svgBounds = this.#svg.getBoundingClientRect()
 
-    const oldWidth = this.#bounds.width;
-    const oldHeight = this.#bounds.height;
+    const oldWidth = this.#bounds.width
+    const oldHeight = this.#bounds.height
 
-    this.#bounds.width = svgBounds.width;
-    this.#bounds.height = svgBounds.height;
+    this.#bounds.width = svgBounds.width
+    this.#bounds.height = svgBounds.height
 
     if (oldHeight !== 0 && oldWidth !== 0) {
-      const deltaX = (oldWidth - this.#bounds.width) * 0.5;
-      const deltaY = (oldHeight - this.#bounds.height) * 0.5;
+      const deltaX = (oldWidth - this.#bounds.width) * 0.5
+      const deltaY = (oldHeight - this.#bounds.height) * 0.5
 
-      this.#adjustment.x += deltaX;
-      this.#adjustment.y += deltaY;
+      this.#adjustment.x += deltaX
+      this.#adjustment.y += deltaY
     }
 
-    this.requestUpdate();
-  });
+    this.requestUpdate()
+  })
 
   constructor() {
-    super();
+    super()
 
-    this.#mode =
-      (localStorage.getItem("drawable-mode") as RenderMode) ?? "free";
+    this.#mode = (localStorage.getItem('drawable-mode') as RenderMode) ?? 'free'
   }
 
   connectedCallback(): void {
-    super.connectedCallback();
-    this.#resizeObserver.observe(this);
+    super.connectedCallback()
+    this.#resizeObserver.observe(this)
   }
 
   disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#resizeObserver.disconnect();
+    super.disconnectedCallback()
+    this.#resizeObserver.disconnect()
   }
 
   #startDrawing(e: PointerEvent) {
-    this.#isDrawing = true;
+    this.#isDrawing = true
     if (e.target instanceof SVGElement) {
-      e.target.setPointerCapture(e.pointerId);
+      e.target.setPointerCapture(e.pointerId)
     }
 
-    const x = e.offsetX + this.#adjustment.x;
-    const y = e.offsetY + this.#adjustment.y;
+    const x = e.offsetX + this.#adjustment.x
+    const y = e.offsetY + this.#adjustment.y
 
     switch (this.#mode) {
-      case "free": {
+      case 'free': {
         this.#currentShape = {
-          type: "free",
+          type: 'free',
           value: `M ${x} ${y}`,
-        };
-        break;
+        }
+        break
       }
 
-      case "rect": {
+      case 'rect': {
         this.#currentShape = {
-          type: "rect",
+          type: 'rect',
           value: {
             bx: x,
             by: y,
@@ -239,95 +237,95 @@ export class DrawableCanvas extends LitElement {
             dx: 0,
             dy: 0,
           },
-        };
-        break;
+        }
+        break
       }
 
-      case "line": {
+      case 'line': {
         this.#currentShape = {
-          type: "line",
+          type: 'line',
           value: { sx: x, sy: y, dx: 0, dy: 0 },
-        };
-        break;
+        }
+        break
       }
     }
   }
 
   #draw(e: PointerEvent) {
-    const x = e.offsetX + this.#adjustment.x;
-    const y = e.offsetY + this.#adjustment.y;
+    const x = e.offsetX + this.#adjustment.x
+    const y = e.offsetY + this.#adjustment.y
 
-    if (!this.#isDrawing) return;
+    if (!this.#isDrawing) return
     switch (this.#mode) {
-      case "free": {
+      case 'free': {
         if (!isPath(this.#currentShape)) {
-          break;
+          break
         }
 
-        this.#currentShape.value += ` L ${x} ${y}`;
-        break;
+        this.#currentShape.value += ` L ${x} ${y}`
+        break
       }
 
-      case "rect": {
+      case 'rect': {
         if (!isRect(this.#currentShape)) {
-          break;
+          break
         }
 
-        this.#currentShape.value.sx = Math.min(this.#currentShape.value.bx, x);
-        this.#currentShape.value.sy = Math.min(this.#currentShape.value.by, y);
+        this.#currentShape.value.sx = Math.min(this.#currentShape.value.bx, x)
+        this.#currentShape.value.sy = Math.min(this.#currentShape.value.by, y)
 
-        const endX = Math.max(this.#currentShape.value.bx, x);
-        const endY = Math.max(this.#currentShape.value.by, y);
+        const endX = Math.max(this.#currentShape.value.bx, x)
+        const endY = Math.max(this.#currentShape.value.by, y)
 
-        this.#currentShape.value.dx = endX - this.#currentShape.value.sx;
-        this.#currentShape.value.dy = endY - this.#currentShape.value.sy;
-        break;
+        this.#currentShape.value.dx = endX - this.#currentShape.value.sx
+        this.#currentShape.value.dy = endY - this.#currentShape.value.sy
+        break
       }
 
-      case "line": {
+      case 'line': {
         if (!isLine(this.#currentShape)) {
-          break;
+          break
         }
 
-        this.#currentShape.value.dx = x;
-        this.#currentShape.value.dy = y;
-        break;
+        this.#currentShape.value.dx = x
+        this.#currentShape.value.dy = y
+        break
       }
     }
 
-    this.requestUpdate();
+    this.requestUpdate()
   }
 
   #stopDrawing(e: PointerEvent) {
-    if (!this.#isDrawing) return;
-    if (!this.#currentShape) return;
+    if (!this.#isDrawing) return
+    if (!this.#currentShape) return
 
     if (isPath(this.#currentShape)) {
       // Adjust paths that were clicks to have a least one pixel.
-      if (!this.#currentShape.value.includes("L")) {
-        const x = e.offsetX + this.#adjustment.x;
-        const y = e.offsetY + this.#adjustment.y;
+      if (!this.#currentShape.value.includes('L')) {
+        const x = e.offsetX + this.#adjustment.x
+        const y = e.offsetY + this.#adjustment.y
 
-        this.#currentShape.value += `L ${x + 1} ${y}`;
+        this.#currentShape.value += `L ${x + 1} ${y}`
       }
     }
 
-    this.#shapes = [...this.#shapes, this.#currentShape];
-    this.#currentShape = null;
-    this.#isDrawing = false;
+    this.#shapes = [...this.#shapes, this.#currentShape]
+    this.#currentShape = null
+    this.#isDrawing = false
   }
 
   #renderCurrentPath() {
-    if (!this.#currentShape) return nothing;
-    return this.#renderShape(this.#currentShape);
+    if (!this.#currentShape) return nothing
+    return this.#renderShape(this.#currentShape)
   }
 
   #renderShape(shape: Shape) {
     if (isPath(shape)) {
-      return svg`<path stroke="#000" fill="none" d=${shape.value} />`;
+      return svg`<path stroke="#000" fill="none" d=${shape.value} />`
     } else if (isRect(shape)) {
       if (shape.value.dx === 0 && shape.value.dy === 0) {
-        return nothing;
+        return nothing
       }
 
       return svg`<rect stroke-width="2" stroke="#000" fill="#fff"
@@ -336,22 +334,21 @@ export class DrawableCanvas extends LitElement {
         width=${shape.value.dx}
         height=${shape.value.dy}
         rx="4"
-      />`;
+      />`
     } else if (isLine(shape)) {
       if (shape.value.dx === 0 && shape.value.dy === 0) {
-        return nothing;
+        return nothing
       }
 
-      const path = `M ${shape.value.sx} ${shape.value.sy} L ${shape.value.dx} ${shape.value.dy}`;
-      return svg`<path stroke="#000" fill="none" d=${path} />`;
+      const path = `M ${shape.value.sx} ${shape.value.sy} L ${shape.value.dx} ${shape.value.dy}`
+      return svg`<path stroke="#000" fill="none" d=${path} />`
     }
   }
 
   render() {
     return html`${svg`
       <svg
-        viewBox="${this.#adjustment.x} ${this.#adjustment.y} ${this.#bounds.width
-      } ${this.#bounds.height}"
+        viewBox="${this.#adjustment.x} ${this.#adjustment.y} ${this.#bounds.width} ${this.#bounds.height}"
         @pointerdown=${this.#startDrawing}
         @pointermove=${this.#draw}
         @pointerup=${this.#stopDrawing}
@@ -364,84 +361,84 @@ export class DrawableCanvas extends LitElement {
       <div id="controls">
         <item-select
           @change=${(e: Event) => {
-        if (!(e.target instanceof ItemSelect)) {
-          return;
-        }
+            if (!(e.target instanceof ItemSelect)) {
+              return
+            }
 
-        this.mode = e.target.value as RenderMode;
-      }}
+            this.mode = e.target.value as RenderMode
+          }}
           .values=${values}
           .value=${this.mode}
         ></item-select>
 
         <button
           @click=${() => {
-        this.clear();
-      }}
+            this.clear()
+          }}
         >
           <span class="g-icon filled round">delete</span> Clear
         </button>
-      </div> `;
+      </div> `
   }
 
   public clear() {
-    this.#shapes.length = 0;
-    this.#currentShape = null;
+    this.#shapes.length = 0
+    this.#currentShape = null
   }
 
   public async getValue(): Promise<HTMLImageElement> {
-    const svgEl = this.#svg;
+    const svgEl = this.#svg
     if (!svgEl) {
-      throw new Error("SVG element not found.");
+      throw new Error('SVG element not found.')
     }
 
-    const { width, height } = this.getBoundingClientRect();
+    const { width, height } = this.getBoundingClientRect()
     if (width === 0 || height === 0) {
-      throw new Error("Canvas has zero dimensions, cannot generate image.");
+      throw new Error('Canvas has zero dimensions, cannot generate image.')
     }
 
-    const adjustedWidth = width * 1.5;
-    const adjustedHeight = height * 1.5;
+    const adjustedWidth = width * 1.5
+    const adjustedHeight = height * 1.5
 
     // Clone the SVG to avoid modifying the original
-    const svgClone = svgEl.cloneNode(true) as SVGElement;
-    svgClone.setAttribute("width", `${adjustedWidth}px`);
-    svgClone.setAttribute("height", `${adjustedHeight}px`);
+    const svgClone = svgEl.cloneNode(true) as SVGElement
+    svgClone.setAttribute('width', `${adjustedWidth}px`)
+    svgClone.setAttribute('height', `${adjustedHeight}px`)
 
-    const svgString = new XMLSerializer().serializeToString(svgClone);
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+    const svgString = new XMLSerializer().serializeToString(svgClone)
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
 
     if (!ctx) {
-      throw new Error("Could not get 2D canvas context.");
+      throw new Error('Could not get 2D canvas context.')
     }
 
-    canvas.width = adjustedWidth;
-    canvas.height = adjustedHeight;
+    canvas.width = adjustedWidth
+    canvas.height = adjustedHeight
 
-    ctx.fillStyle = "#f2f2f2";
-    ctx.fillRect(0, 0, adjustedWidth, adjustedHeight);
+    ctx.fillStyle = '#f2f2f2'
+    ctx.fillRect(0, 0, adjustedWidth, adjustedHeight)
 
     return new Promise<HTMLImageElement>((resolve, reject) => {
-      const svgImage = new Image();
+      const svgImage = new Image()
       svgImage.onload = () => {
-        ctx.drawImage(svgImage, 0, 0, adjustedWidth, adjustedHeight);
-        URL.revokeObjectURL(svgImage.src);
+        ctx.drawImage(svgImage, 0, 0, adjustedWidth, adjustedHeight)
+        URL.revokeObjectURL(svgImage.src)
 
-        const img = new Image();
-        img.src = canvas.toDataURL("image/jpeg", 85);
+        const img = new Image()
+        img.src = canvas.toDataURL('image/jpeg', 85)
 
-        resolve(img);
-      };
+        resolve(img)
+      }
       svgImage.onerror = (err) => {
-        URL.revokeObjectURL(svgImage.src);
-        reject(new Error(`Failed to load SVG into image: ${err}`));
-      };
+        URL.revokeObjectURL(svgImage.src)
+        reject(new Error(`Failed to load SVG into image: ${err}`))
+      }
 
       const svgBlob = new Blob([svgString], {
-        type: "image/svg+xml;charset=utf-8",
-      });
-      svgImage.src = URL.createObjectURL(svgBlob);
-    });
+        type: 'image/svg+xml;charset=utf-8',
+      })
+      svgImage.src = URL.createObjectURL(svgBlob)
+    })
   }
 }

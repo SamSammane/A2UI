@@ -14,50 +14,47 @@
  * limitations under the License.
  */
 
-import { v0_8 } from "@a2ui/lit";
+import { v0_8 } from '@a2ui/lit'
 
 const catalog: v0_8.Types.ClientCapabilitiesDynamic = {
   components:
-    v0_8.Schemas.A2UIClientEventMessage["properties"]["surfaceUpdate"][
-    "properties"
-    ]["components"]["items"]["properties"]["component"]["properties"],
+    v0_8.Schemas.A2UIClientEventMessage['properties']['surfaceUpdate']['properties']['components']['items'][
+      'properties'
+    ]['component']['properties'],
   styles: {},
-};
+}
 
 export class A2UIClient {
-  #ready: Promise<void> = Promise.resolve();
+  #ready: Promise<void> = Promise.resolve()
   constructor() {
-    this.#handshake();
+    this.#handshake()
   }
 
   #handshake() {
     this.#ready = new Promise((resolve, reject) => {
       try {
-        (async () => {
+        ;(async () => {
           await this.#send({
             clientUiCapabilities: {
               dynamicCatalog: catalog,
             },
-          });
-          console.log("A2UI Client Handshake");
-          resolve();
-        })();
+          })
+          console.log('A2UI Client Handshake')
+          resolve()
+        })()
       } catch (err) {
-        reject(err);
+        reject(err)
       }
-    });
+    })
   }
 
   get ready() {
-    return this.#ready;
+    return this.#ready
   }
 
   async sendMultipart(imageData?: string, instructions?: string) {
-    if (
-      typeof instructions === "undefined" &&
-      typeof imageData === "undefined"
-    ) {
-      throw new Error("No data provided");
+    if (typeof instructions === 'undefined' && typeof imageData === 'undefined') {
+      throw new Error('No data provided')
     }
 
     return this.#send({
@@ -65,18 +62,16 @@ export class A2UIClient {
         imageData,
         instructions,
       },
-    });
+    })
   }
 
-  async #send<T extends { role: "model"; parts: Array<{ text: string }> }>(
-    message: v0_8.Types.A2UIClientEventMessage
-  ) {
-    const response = await fetch("/a2ui", {
+  async #send<T extends { role: 'model'; parts: Array<{ text: string }> }>(message: v0_8.Types.A2UIClientEventMessage) {
+    const response = await fetch('/a2ui', {
       body: JSON.stringify(message),
-      method: "POST",
-    });
-    if (response.ok) return response.json() as unknown as T;
-    const error = (await response.json()) as { error: string };
-    throw new Error(error.error);
+      method: 'POST',
+    })
+    if (response.ok) return response.json() as unknown as T
+    const error = (await response.json()) as { error: string }
+    throw new Error(error.error)
   }
 }

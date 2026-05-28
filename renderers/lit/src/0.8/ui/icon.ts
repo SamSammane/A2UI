@@ -14,19 +14,19 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { A2uiMessageProcessor } from "@a2ui/web_core/data/model-processor";
-import * as Primitives from "@a2ui/web_core/types/primitives";
-import { classMap } from "lit/directives/class-map.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
+import { html, css, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { A2uiMessageProcessor } from '@a2ui/web_core/data/model-processor'
+import * as Primitives from '@a2ui/web_core/types/primitives'
+import { classMap } from 'lit/directives/class-map.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
 
-@customElement("a2ui-icon")
+@customElement('a2ui-icon')
 export class Icon extends Root {
   @property()
-  accessor name: Primitives.StringValue | null = null;
+  accessor name: Primitives.StringValue | null = null
 
   static styles = [
     structuralStyles,
@@ -39,7 +39,6 @@ export class Icon extends Root {
         display: block;
         flex: var(--weight);
         min-height: 0;
-
       }
 
       .g-icon {
@@ -60,57 +59,55 @@ export class Icon extends Root {
         font-feature-settings: 'liga';
       }
     `,
-  ];
+  ]
 
   #renderIcon() {
     if (!this.name) {
-      return nothing;
+      return nothing
     }
 
     const render = (url: string) => {
-      url = url.replace(/([A-Z])/gm, "_$1").toLocaleLowerCase();
-      return html`<span class="g-icon">${url}</span>`;
-    };
+      url = url.replace(/([A-Z])/gm, '_$1').toLocaleLowerCase()
+      return html`<span class="g-icon">${url}</span>`
+    }
 
-    if (this.name && typeof this.name === "object") {
-      if ("literalString" in this.name) {
-        const iconName = this.name.literalString ?? "";
-        return render(iconName);
-      } else if ("literal" in this.name) {
-        const iconName = this.name.literal ?? "";
-        return render(iconName);
-      } else if (this.name && "path" in this.name && this.name.path) {
+    if (this.name && typeof this.name === 'object') {
+      if ('literalString' in this.name) {
+        const iconName = this.name.literalString ?? ''
+        return render(iconName)
+      } else if ('literal' in this.name) {
+        const iconName = this.name.literal ?? ''
+        return render(iconName)
+      } else if (this.name && 'path' in this.name && this.name.path) {
         if (!this.processor || !this.component) {
-          return html`(no model)`;
+          return html`(no model)`
         }
 
         const iconName = this.processor.getData(
           this.component,
           this.name.path,
-          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID
-        );
+          this.surfaceId ?? A2uiMessageProcessor.DEFAULT_SURFACE_ID,
+        )
         if (!iconName) {
-          return html`Invalid icon name`;
+          return html`Invalid icon name`
         }
 
-        if (typeof iconName !== "string") {
-          return html`Invalid icon name`;
+        if (typeof iconName !== 'string') {
+          return html`Invalid icon name`
         }
-        return render(iconName);
+        return render(iconName)
       }
     }
 
-    return html`(empty)`;
+    return html`(empty)`
   }
 
   render() {
     return html`<section
       class=${classMap(this.theme.components.Icon)}
-      style=${this.theme.additionalStyles?.Icon
-        ? styleMap(this.theme.additionalStyles?.Icon)
-        : nothing}
+      style=${this.theme.additionalStyles?.Icon ? styleMap(this.theme.additionalStyles?.Icon) : nothing}
     >
       ${this.#renderIcon()}
-    </section>`;
+    </section>`
   }
 }

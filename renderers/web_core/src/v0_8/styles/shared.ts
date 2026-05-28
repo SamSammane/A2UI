@@ -14,4 +14,4 @@
  * limitations under the License.
  */
 
-export const grid = 4;
+export const grid = 4

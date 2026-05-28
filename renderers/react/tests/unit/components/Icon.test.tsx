@@ -14,20 +14,20 @@
  * limitations under the License.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import {describe, it, expect, beforeEach} from 'vitest';
+import {render, screen} from '@testing-library/react';
 import React from 'react';
-import { TestWrapper, TestRenderer, createSimpleMessages } from '../../utils';
-import { litTheme, defaultTheme } from '../../../src';
+import {TestWrapper, TestRenderer, createSimpleMessages} from '../../utils';
+import {litTheme, defaultTheme} from '../../../src';
 
 describe('Icon Component', () => {
   describe('Basic Rendering', () => {
     it('should render an icon with literal name', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'home' },
+        name: {literalString: 'home'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -41,10 +41,10 @@ describe('Icon Component', () => {
 
     it('should render icon with empty string name gracefully', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: '' },
+        name: {literalString: ''},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -57,10 +57,10 @@ describe('Icon Component', () => {
 
     it('should render with search icon', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'search' },
+        name: {literalString: 'search'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -72,10 +72,10 @@ describe('Icon Component', () => {
 
     it('should render with settings icon', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'settings' },
+        name: {literalString: 'settings'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -88,25 +88,25 @@ describe('Icon Component', () => {
   describe('Icon Name Mapping', () => {
     // A2UI names are converted to snake_case for Material Symbols
     const iconMappings = [
-      { a2ui: 'home', expected: 'home' },
-      { a2ui: 'search', expected: 'search' },
-      { a2ui: 'settings', expected: 'settings' },
-      { a2ui: 'favorite', expected: 'favorite' },
-      { a2ui: 'delete', expected: 'delete' },
-      { a2ui: 'shoppingCart', expected: 'shopping_cart' },
-      { a2ui: 'accountCircle', expected: 'account_circle' },
-      { a2ui: 'notifications', expected: 'notifications' },
-      { a2ui: 'mail', expected: 'mail' },
-      { a2ui: 'lock', expected: 'lock' },
+      {a2ui: 'home', expected: 'home'},
+      {a2ui: 'search', expected: 'search'},
+      {a2ui: 'settings', expected: 'settings'},
+      {a2ui: 'favorite', expected: 'favorite'},
+      {a2ui: 'delete', expected: 'delete'},
+      {a2ui: 'shoppingCart', expected: 'shopping_cart'},
+      {a2ui: 'accountCircle', expected: 'account_circle'},
+      {a2ui: 'notifications', expected: 'notifications'},
+      {a2ui: 'mail', expected: 'mail'},
+      {a2ui: 'lock', expected: 'lock'},
     ];
 
-    iconMappings.forEach(({ a2ui, expected }) => {
+    iconMappings.forEach(({a2ui, expected}) => {
       it(`should render "${a2ui}" icon as "${expected}"`, () => {
         const messages = createSimpleMessages('icon-1', 'Icon', {
-          name: { literalString: a2ui },
+          name: {literalString: a2ui},
         });
 
-        const { container } = render(
+        const {container} = render(
           <TestWrapper>
             <TestRenderer messages={messages} />
           </TestWrapper>
@@ -123,10 +123,10 @@ describe('Icon Component', () => {
   describe('Theme Support', () => {
     it('should apply default theme classes', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'home' },
+        name: {literalString: 'home'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper theme={defaultTheme}>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -141,10 +141,10 @@ describe('Icon Component', () => {
 
     it('should apply lit theme classes with container/element structure', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'home' },
+        name: {literalString: 'home'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper theme={litTheme}>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -159,10 +159,10 @@ describe('Icon Component', () => {
   describe('Material Symbols Integration', () => {
     it('should render icon using Material Symbols font', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'home' },
+        name: {literalString: 'home'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -176,10 +176,10 @@ describe('Icon Component', () => {
 
     it('should convert camelCase icon names to snake_case', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'shoppingCart' },
+        name: {literalString: 'shoppingCart'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -195,10 +195,10 @@ describe('Icon Component', () => {
   describe('Unknown Icons', () => {
     it('should render unknown icon names as-is for Material Symbols', () => {
       const messages = createSimpleMessages('icon-1', 'Icon', {
-        name: { literalString: 'unknownIconName12345' },
+        name: {literalString: 'unknownIconName12345'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>

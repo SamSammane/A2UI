@@ -14,20 +14,20 @@
  * limitations under the License.
  */
 
-'use client';
+'use client'
 
-import { Widget } from '@/types/widget';
-import { A2UIViewer } from '@copilotkit/a2ui-renderer';
+import { Widget } from '@/types/widget'
+import { A2UIViewer } from '@copilotkit/a2ui-renderer'
 
 interface GalleryWidgetProps {
-  widget: Widget;
-  height?: number;
-  onClick?: () => void;
+  widget: Widget
+  height?: number
+  onClick?: () => void
 }
 
 export function GalleryWidget({ widget, height = 200, onClick }: GalleryWidgetProps) {
   // Get the first data state's data for preview
-  const previewData = widget.dataStates?.[0]?.data ?? {};
+  const previewData = widget.dataStates?.[0]?.data ?? {}
 
   return (
     <button
@@ -36,20 +36,14 @@ export function GalleryWidget({ widget, height = 200, onClick }: GalleryWidgetPr
       style={{ minHeight: height }}
     >
       <div className="flex flex-col gap-2 h-full">
-        <span className="text-xs font-medium text-muted-foreground">
-          {widget.name}
-        </span>
+        <span className="text-xs font-medium text-muted-foreground">{widget.name}</span>
         <div
           className="pointer-events-none flex-1 flex items-center justify-center"
           style={{ '--a2ui-card-bg': 'transparent' } as React.CSSProperties}
         >
-          <A2UIViewer
-            root={widget.root}
-            components={widget.components}
-            data={previewData}
-          />
+          <A2UIViewer root={widget.root} components={widget.components} data={previewData} />
         </div>
       </div>
     </button>
-  );
+  )
 }

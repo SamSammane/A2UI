@@ -14,14 +14,10 @@
  * limitations under the License.
  */
 
-import { signal, computed, Signal, effect } from "@preact/signals-core";
-import { DataModel, DataSubscription } from "../state/data-model.js";
-import type {
-  DynamicValue,
-  DataBinding,
-  FunctionCall,
-} from "../schema/common-types.js";
-import { A2uiExpressionError } from "../errors.js";
+import { signal, computed, Signal, effect } from '@preact/signals-core'
+import { DataModel, DataSubscription } from '../state/data-model.js'
+import type { DynamicValue, DataBinding, FunctionCall } from '../schema/common-types.js'
+import { A2uiExpressionError } from '../errors.js'
 
 /** A function that invokes a catalog function by name and returns its result synchronously or as a Signal. */
 export type FunctionInvoker = (
@@ -29,7 +25,7 @@ export type FunctionInvoker = (
   args: Record<string, any>,
   context: DataContext,
   abortSignal?: AbortSignal,
-) => any;
+) => any
 
 /**
  * A contextual view of the main DataModel, serving as the unified interface for resolving
@@ -63,8 +59,8 @@ export class DataContext {
    * @param value The new value to store in the DataModel.
    */
   set(path: string, value: any): void {
-    const absolutePath = this.resolvePath(path);
-    this.dataModel.set(absolutePath, value);
+    const absolutePath = this.resolvePath(path)
+    this.dataModel.set(absolutePath, value)
   }
 
   /**
@@ -80,42 +76,40 @@ export class DataContext {
    */
   resolveDynamicValue<V>(value: DynamicValue): V {
     // 1. Literal Check
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      return value as V;
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return value as V
     }
 
     // 2. Path Check: { path: "..." }
-    if ("path" in value) {
-      const absolutePath = this.resolvePath((value as DataBinding).path);
-      return this.dataModel.get(absolutePath);
+    if ('path' in value) {
+      const absolutePath = this.resolvePath((value as DataBinding).path)
+      return this.dataModel.get(absolutePath)
     }
 
     // 3. Function Call: { call: "...", args: ... }
-    if ("call" in value) {
-      const call = value as FunctionCall;
-      const args: Record<string, any> = {};
+    if ('call' in value) {
+      const call = value as FunctionCall
+      const args: Record<string, any> = {}
 
       for (const [key, argVal] of Object.entries(call.args)) {
-        args[key] = this.resolveDynamicValue(argVal);
+        args[key] = this.resolveDynamicValue(argVal)
       }
 
       if (!this.functionInvoker) {
         throw new A2uiExpressionError(
           `Failed to resolve dynamic value: Function invoker is not configured for call '${call.call}'.`,
-        );
+        )
       }
 
       // Synchronous resolution should not spawn long-running resources.
-      const abortController = new AbortController();
-      abortController.abort();
-      
-      const result = this.functionInvoker(call.call, args, this, abortController.signal);
-      return (result instanceof Signal ? result.peek() : result) as V;
+      const abortController = new AbortController()
+      abortController.abort()
+
+      const result = this.functionInvoker(call.call, args, this, abortController.signal)
+      return (result instanceof Signal ? result.peek() : result) as V
     }
 
-    throw new A2uiExpressionError(
-      `Invalid DynamicValue format: ${JSON.stringify(value)}`,
-    );
+    throw new A2uiExpressionError(`Invalid DynamicValue format: ${JSON.stringify(value)}`)
   }
 
   /**
@@ -130,35 +124,32 @@ export class DataContext {
    * @param onChange A callback fired whenever the evaluated result changes.
    * @returns A `DataSubscription` containing the initial synchronously-resolved value, along with an `unsubscribe` method to clean up the listener.
    */
-  subscribeDynamicValue<V>(
-    value: DynamicValue,
-    onChange: (value: V | undefined) => void,
-  ): DataSubscription<V> {
-    const sig = this.resolveSignal<V>(value);
-    
-    let isSync = true;
-    let currentValue = sig.peek();
+  subscribeDynamicValue<V>(value: DynamicValue, onChange: (value: V | undefined) => void): DataSubscription<V> {
+    const sig = this.resolveSignal<V>(value)
+
+    let isSync = true
+    let currentValue = sig.peek()
 
     const dispose = effect(() => {
-      const val = sig.value;
-      currentValue = val;
+      const val = sig.value
+      currentValue = val
       if (!isSync) {
-        onChange(val);
+        onChange(val)
       }
-    });
-    isSync = false;
+    })
+    isSync = false
 
     return {
       get value() {
-        return currentValue;
+        return currentValue
       },
       unsubscribe: () => {
-        dispose();
+        dispose()
         if ((sig as any).unsubscribe) {
-          (sig as any).unsubscribe();
+          ;(sig as any).unsubscribe()
         }
       },
-    };
+    }
   }
 
   /**
@@ -166,63 +157,63 @@ export class DataContext {
    */
   resolveSignal<V>(value: DynamicValue): Signal<V> {
     // 1. Literal
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      return signal(value as V);
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return signal(value as V)
     }
 
     // 2. Path Check
-    if ("path" in value) {
-      const absolutePath = this.resolvePath((value as DataBinding).path);
-      return this.dataModel.getSignal<V>(absolutePath) as Signal<V>;
+    if ('path' in value) {
+      const absolutePath = this.resolvePath((value as DataBinding).path)
+      return this.dataModel.getSignal<V>(absolutePath) as Signal<V>
     }
 
     // 3. Function Call
-    if ("call" in value) {
-      const call = value as FunctionCall;
-      const argSignals: Record<string, Signal<any>> = {};
+    if ('call' in value) {
+      const call = value as FunctionCall
+      const argSignals: Record<string, Signal<any>> = {}
 
       for (const [key, argVal] of Object.entries(call.args)) {
-        argSignals[key] = this.resolveSignal(argVal);
+        argSignals[key] = this.resolveSignal(argVal)
       }
 
       if (Object.keys(argSignals).length === 0) {
-        const abortController = new AbortController();
-        const result = this.evaluateFunctionReactive<V>(call.call, {}, abortController.signal);
-        const sig = result instanceof Signal ? result : signal(result);
-        (sig as any).unsubscribe = () => abortController.abort();
-        return sig;
+        const abortController = new AbortController()
+        const result = this.evaluateFunctionReactive<V>(call.call, {}, abortController.signal)
+        const sig = result instanceof Signal ? result : signal(result)
+        ;(sig as any).unsubscribe = () => abortController.abort()
+        return sig
       }
 
-      const keys = Object.keys(argSignals);
-      let abortController: AbortController | undefined;
-      
-      const sig = computed(() => {
-        if (abortController) abortController.abort();
-        abortController = new AbortController();
-        
-        const argsRecord: Record<string, any> = {};
-        for (let i = 0; i < keys.length; i++) {
-          argsRecord[keys[i]] = argSignals[keys[i]].value;
-        }
-        
-        const result = this.evaluateFunctionReactive<V>(call.call, argsRecord, abortController.signal);
-        return result instanceof Signal ? result.value : result;
-      });
+      const keys = Object.keys(argSignals)
+      let abortController: AbortController | undefined
 
-      (sig as any).unsubscribe = () => {
-        if (abortController) abortController.abort();
+      const sig = computed(() => {
+        if (abortController) abortController.abort()
+        abortController = new AbortController()
+
+        const argsRecord: Record<string, any> = {}
         for (let i = 0; i < keys.length; i++) {
-          const argSig = argSignals[keys[i]];
+          argsRecord[keys[i]] = argSignals[keys[i]].value
+        }
+
+        const result = this.evaluateFunctionReactive<V>(call.call, argsRecord, abortController.signal)
+        return result instanceof Signal ? result.value : result
+      })
+
+      ;(sig as any).unsubscribe = () => {
+        if (abortController) abortController.abort()
+        for (let i = 0; i < keys.length; i++) {
+          const argSig = argSignals[keys[i]]
           if ((argSig as any).unsubscribe) {
-            (argSig as any).unsubscribe();
+            ;(argSig as any).unsubscribe()
           }
         }
-      };
+      }
 
-      return sig;
+      return sig
     }
 
-    return signal(value as unknown as V);
+    return signal(value as unknown as V)
   }
 
   private evaluateFunctionReactive<V>(
@@ -233,9 +224,9 @@ export class DataContext {
     if (!this.functionInvoker) {
       throw new A2uiExpressionError(
         `Failed to resolve dynamic value: Function invoker is not configured for call '${name}'.`,
-      );
+      )
     }
-    return this.functionInvoker(name, args, this, abortSignal);
+    return this.functionInvoker(name, args, this, abortSignal)
   }
 
   /**
@@ -248,24 +239,24 @@ export class DataContext {
    * @returns A new `DataContext` instance pointing to the resolved absolute path.
    */
   nested(relativePath: string): DataContext {
-    const newPath = this.resolvePath(relativePath);
-    return new DataContext(this.dataModel, newPath, this.functionInvoker);
+    const newPath = this.resolvePath(relativePath)
+    return new DataContext(this.dataModel, newPath, this.functionInvoker)
   }
 
   private resolvePath(path: string): string {
-    if (path.startsWith("/")) {
-      return path;
+    if (path.startsWith('/')) {
+      return path
     }
-    if (path === "" || path === ".") {
-      return this.path;
+    if (path === '' || path === '.') {
+      return this.path
     }
 
-    let base = this.path;
-    if (base.endsWith("/") && base.length > 1) {
-      base = base.slice(0, -1);
+    let base = this.path
+    if (base.endsWith('/') && base.length > 1) {
+      base = base.slice(0, -1)
     }
-    if (base === "/") base = "";
+    if (base === '/') base = ''
 
-    return `${base}/${path}`;
+    return `${base}/${path}`
   }
 }

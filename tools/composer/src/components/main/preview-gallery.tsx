@@ -19,10 +19,10 @@ const suggestions = [
   { icon: 'thermostat', label: 'Weather widget' },
   { icon: 'task_alt', label: 'Todo list' },
   { icon: 'music_note', label: 'Music player' },
-];
+]
 
 interface PreviewGalleryProps {
-  onSelect?: (label: string) => void;
+  onSelect?: (label: string) => void
 }
 
 export function PreviewGallery({ onSelect }: PreviewGalleryProps) {
@@ -39,5 +39,5 @@ export function PreviewGallery({ onSelect }: PreviewGalleryProps) {
         </button>
       ))}
     </div>
-  );
+  )
 }

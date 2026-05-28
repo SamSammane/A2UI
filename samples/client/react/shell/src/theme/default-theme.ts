@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type { Theme } from '@a2ui/react';
+import type { Theme } from '@a2ui/react'
 
 /**
  * Default theme for the React shell - matches the Lit shell theme exactly.
@@ -32,11 +32,11 @@ const a = {
   'layout-al-c': true,
   'typography-td-none': true,
   'color-c-p40': true,
-};
+}
 
 const audio = {
   'layout-w-100': true,
-};
+}
 
 const body = {
   'typography-f-s': true,
@@ -46,7 +46,7 @@ const body = {
   'layout-mb-2': true,
   'typography-sz-bm': true,
   'color-c-n10': true,
-};
+}
 
 const button = {
   'typography-f-sf': true,
@@ -63,7 +63,7 @@ const button = {
   'border-bs-s': true,
   'color-bgc-s30': true,
   'behavior-ho-80': true,
-};
+}
 
 const heading = {
   'typography-f-sf': true,
@@ -71,11 +71,11 @@ const heading = {
   'typography-w-500': true,
   'layout-mt-0': true,
   'layout-mb-2': true,
-};
+}
 
 const iframe = {
   'behavior-sw-n': true,
-};
+}
 
 const input = {
   'typography-f-sf': true,
@@ -91,7 +91,7 @@ const input = {
   'border-bs-s': true,
   'layout-as-n': true,
   'color-c-n10': true,
-};
+}
 
 const p = {
   'typography-f-s': true,
@@ -101,7 +101,7 @@ const p = {
   'typography-sz-bm': true,
   'layout-as-n': true,
   'color-c-n10': true,
-};
+}
 
 const orderedList = {
   'typography-f-s': true,
@@ -111,7 +111,7 @@ const orderedList = {
   'typography-sz-bm': true,
   'layout-as-n': true,
   'color-c-n10': true,
-};
+}
 
 const unorderedList = {
   'typography-f-s': true,
@@ -121,7 +121,7 @@ const unorderedList = {
   'typography-sz-bm': true,
   'layout-as-n': true,
   'color-c-n10': true,
-};
+}
 
 const listItem = {
   'typography-f-s': true,
@@ -131,7 +131,7 @@ const listItem = {
   'typography-sz-bm': true,
   'layout-as-n': true,
   'color-c-n10': true,
-};
+}
 
 const pre = {
   'typography-f-c': true,
@@ -140,25 +140,24 @@ const pre = {
   'typography-sz-bm': true,
   'typography-ws-p': true,
   'layout-as-n': true,
-};
+}
 
 const textarea = {
   ...input,
   'layout-r-none': true,
   'layout-fs-c': true,
-};
+}
 
 const video = {
   'layout-el-cv': true,
-};
+}
 
 export const theme: Theme = {
   additionalStyles: {
     Button: {
       '--n-35': 'var(--n-100)',
       '--n-10': 'var(--n-0)',
-      background:
-        'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
+      background: 'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
       boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)',
       padding: '12px 28px',
       textTransform: 'uppercase',
@@ -166,24 +165,21 @@ export const theme: Theme = {
     Text: {
       h1: {
         color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
+        background: 'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
         WebkitBackgroundClip: 'text',
         backgroundClip: 'text',
         WebkitTextFillColor: 'transparent',
       },
       h2: {
         color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
+        background: 'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
         WebkitBackgroundClip: 'text',
         backgroundClip: 'text',
         WebkitTextFillColor: 'transparent',
       },
       h3: {
         color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
+        background: 'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
         WebkitBackgroundClip: 'text',
         backgroundClip: 'text',
         WebkitTextFillColor: 'transparent',
@@ -433,4 +429,4 @@ export const theme: Theme = {
     strong: [],
     em: [],
   },
-};
+}

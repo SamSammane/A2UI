@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { Widget } from '@/types/widget';
+import { Widget } from '@/types/widget'
 
 // 28. Stats Card
 export const STATS_CARD_WIDGET: Widget = {
@@ -118,6 +118,6 @@ export const STATS_CARD_WIDGET: Widget = {
       },
     },
   ],
-};
+}
 
-export const STATS_CARD_GALLERY = { widget: STATS_CARD_WIDGET, height: 160 };
+export const STATS_CARD_GALLERY = { widget: STATS_CARD_WIDGET, height: 160 }

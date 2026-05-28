@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-'use client';
+'use client'
 
-import Editor, { type Monaco } from '@monaco-editor/react';
+import Editor, { type Monaco } from '@monaco-editor/react'
 
 interface CodeEditorProps {
-  value: string;
-  onChange?: (code: string) => void;
+  value: string
+  onChange?: (code: string) => void
 }
 
 export function CodeEditor({ value, onChange }: CodeEditorProps) {
@@ -29,11 +29,11 @@ export function CodeEditor({ value, onChange }: CodeEditorProps) {
     monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
       noSemanticValidation: true,
       noSyntaxValidation: true,
-    });
+    })
     monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({
       noSemanticValidation: true,
       noSyntaxValidation: true,
-    });
+    })
 
     // Define custom theme with background line highlight instead of border
     monaco.editor.defineTheme('custom-light', {
@@ -44,8 +44,8 @@ export function CodeEditor({ value, onChange }: CodeEditorProps) {
         'editor.lineHighlightBackground': '#f5f5f5',
         'editor.lineHighlightBorder': '#00000000', // transparent
       },
-    });
-  };
+    })
+  }
 
   return (
     <div className="h-full w-full">
@@ -82,5 +82,5 @@ export function CodeEditor({ value, onChange }: CodeEditorProps) {
         }}
       />
     </div>
-  );
+  )
 }

@@ -14,72 +14,59 @@
  * limitations under the License.
  */
 
-import { A2UIClient } from "./client";
-import {
-  LitElement,
-  html,
-  css,
-  nothing,
-  TemplateResult,
-  HTMLTemplateResult,
-  unsafeCSS,
-} from "lit";
-import { customElement, query, state } from "lit/decorators.js";
-import { repeat } from "lit/directives/repeat.js";
-import { SignalWatcher } from "@lit-labs/signals";
-import { provide } from "@lit/context";
-import { theme as uiTheme } from "./theme/theme.js";
-import "./ui/ui.js";
-import { classMap } from "lit/directives/class-map.js";
-import { Snackbar } from "./ui/snackbar.js";
-import { ref } from "lit/directives/ref.js";
-import {
-  SnackbarAction,
-  SnackbarMessage,
-  SnackbarUUID,
-  SnackType,
-} from "./types/types.js";
-import { DrawableCanvas } from "./ui/ui.js";
-import { v0_8 } from "@a2ui/lit";
-import * as UI from "@a2ui/lit/ui";
+import { A2UIClient } from './client'
+import { LitElement, html, css, nothing, TemplateResult, HTMLTemplateResult, unsafeCSS } from 'lit'
+import { customElement, query, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { SignalWatcher } from '@lit-labs/signals'
+import { provide } from '@lit/context'
+import { theme as uiTheme } from './theme/theme.js'
+import './ui/ui.js'
+import { classMap } from 'lit/directives/class-map.js'
+import { Snackbar } from './ui/snackbar.js'
+import { ref } from 'lit/directives/ref.js'
+import { SnackbarAction, SnackbarMessage, SnackbarUUID, SnackType } from './types/types.js'
+import { DrawableCanvas } from './ui/ui.js'
+import { v0_8 } from '@a2ui/lit'
+import * as UI from '@a2ui/lit/ui'
 
-type UserMode = "upload" | "sketch";
-type RenderMode = "surfaces" | "messages";
+type UserMode = 'upload' | 'sketch'
+type RenderMode = 'surfaces' | 'messages'
 
-const USER_MODE_KEY = "ui-user-mode";
-const RENDER_MODE_KEY = "ui-render-mode";
+const USER_MODE_KEY = 'ui-user-mode'
+const RENDER_MODE_KEY = 'ui-render-mode'
 
-@customElement("a2ui-layout-editor")
+@customElement('a2ui-layout-editor')
 export class A2UILayoutEditor extends SignalWatcher(LitElement) {
   @provide({ context: UI.Context.themeContext })
-  accessor theme: v0_8.Types.Theme = uiTheme;
+  accessor theme: v0_8.Types.Theme = uiTheme
 
   @state()
-  accessor #ready = false;
+  accessor #ready = false
 
   @state()
-  accessor #requesting = false;
+  accessor #requesting = false
 
   @state()
-  accessor #processingImage = false;
+  accessor #processingImage = false
 
   @state()
-  accessor #draggingImage = false;
+  accessor #draggingImage = false
 
   @state()
-  accessor #image: HTMLImageElement | null = null;
+  accessor #image: HTMLImageElement | null = null
 
-  #snackbar: Snackbar | undefined = undefined;
+  #snackbar: Snackbar | undefined = undefined
   #pendingSnackbarMessages: Array<{
-    message: SnackbarMessage;
-    replaceAll: boolean;
-  }> = [];
+    message: SnackbarMessage
+    replaceAll: boolean
+  }> = []
 
-  @query("drawable-canvas")
-  accessor #drawableCanvas: DrawableCanvas | null = null;
+  @query('drawable-canvas')
+  accessor #drawableCanvas: DrawableCanvas | null = null
 
   @state()
-  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] | null = null;
+  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] | null = null
 
   static styles = [
     unsafeCSS(v0_8.Styles.structuralStyles),
@@ -155,7 +142,8 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
               color: var(--text-color);
               opacity: 0.5;
               border-bottom: 2px solid var(--border-color);
-              transition: opacity 0.3s cubic-bezier(0, 0, 0.3, 1),
+              transition:
+                opacity 0.3s cubic-bezier(0, 0, 0.3, 1),
                 border-color 0.3s cubic-bezier(0, 0, 0.3, 1);
 
               &:not([disabled]):not(.active) {
@@ -271,7 +259,7 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
             resize: none;
           }
 
-          & button[type="submit"] {
+          & button[type='submit'] {
             border-radius: var(--bb-grid-size-2);
             color: var(--text-color);
             background: var(--primary);
@@ -372,8 +360,7 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
               opacity: 0.4;
               border: none;
               transition: opacity 0.3s cubic-bezier(0, 0, 0.3, 1);
-              padding: var(--bb-grid-size-2) var(--bb-grid-size-5)
-                var(--bb-grid-size-2) var(--bb-grid-size-2);
+              padding: var(--bb-grid-size-2) var(--bb-grid-size-5) var(--bb-grid-size-2) var(--bb-grid-size-2);
               color: var(--primary);
 
               & .g-icon {
@@ -428,70 +415,65 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
         }
       }
     `,
-  ];
+  ]
 
   @state()
   set userMode(userMode: UserMode) {
-    this.#userMode = userMode;
-    localStorage.setItem(USER_MODE_KEY, userMode);
+    this.#userMode = userMode
+    localStorage.setItem(USER_MODE_KEY, userMode)
   }
   get userMode() {
-    return this.#userMode;
+    return this.#userMode
   }
-  #userMode: UserMode = "upload";
+  #userMode: UserMode = 'upload'
 
   @state()
   set renderMode(renderMode: RenderMode) {
-    this.#renderMode = renderMode;
-    localStorage.setItem(RENDER_MODE_KEY, renderMode);
+    this.#renderMode = renderMode
+    localStorage.setItem(RENDER_MODE_KEY, renderMode)
   }
   get renderMode() {
-    return this.#renderMode;
+    return this.#renderMode
   }
-  #renderMode: RenderMode = "surfaces";
+  #renderMode: RenderMode = 'surfaces'
 
-  #processor = v0_8.Data.createSignalA2uiMessageProcessor();
-  #a2uiClient = new A2UIClient();
+  #processor = v0_8.Data.createSignalA2uiMessageProcessor()
+  #a2uiClient = new A2UIClient()
 
   constructor() {
-    super();
+    super()
 
-    this.#userMode =
-      (localStorage.getItem(USER_MODE_KEY) as UserMode) ?? "upload";
-    this.#renderMode =
-      (localStorage.getItem(RENDER_MODE_KEY) as RenderMode) ?? "surfaces";
+    this.#userMode = (localStorage.getItem(USER_MODE_KEY) as UserMode) ?? 'upload'
+    this.#renderMode = (localStorage.getItem(RENDER_MODE_KEY) as RenderMode) ?? 'surfaces'
     this.#a2uiClient.ready.then(() => {
-      this.#ready = true;
-    });
+      this.#ready = true
+    })
   }
 
   async #processRequest(
     image?: HTMLImageElement | null,
-    instructions?: string
+    instructions?: string,
   ): Promise<v0_8.Types.ServerToClientMessage[]> {
     try {
-      this.#requesting = true;
-      const response = await this.#a2uiClient.sendMultipart(
-        image?.src,
-        instructions
-      );
+      this.#requesting = true
+      const response = await this.#a2uiClient.sendMultipart(image?.src, instructions)
 
       const message = JSON.parse(response.parts[0].text) as
         | v0_8.Types.ServerToClientMessage
-        | v0_8.Types.ServerToClientMessage[];
+        | v0_8.Types.ServerToClientMessage[]
 
       if (Array.isArray(message)) {
-        return message;
+        return message
       }
 
-      return [message];
+      return [message]
     } catch (err) {
-      this.snackbar(err as string, SnackType.ERROR);
+      this.snackbar(err as string, SnackType.ERROR)
     } finally {
-      this.#requesting = false;
+      this.#requesting = false
     }
 
-    return [];
+    return []
   }
 
   #renderSurfacesOrMessages() {
@@ -499,89 +481,85 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
       return html`<section id="surfaces">
         <div id="generating-surfaces">
           <h2 class="typography-w-400 typography-f-s typography-sz-tl">
-            <span class="g-icon filled round rotate">progress_activity</span
-            >Generating your UI
+            <span class="g-icon filled round rotate">progress_activity</span>Generating your UI
           </h2>
           <p class="typography-f-s typography-sz-bl">Working on it...</p>
         </div>
-      </section>`;
+      </section>`
     }
 
     const renderNoData = () =>
       html`<section id="surfaces">
         <div id="no-surfaces">
-          <h2 class="typography-w-400 typography-f-s typography-sz-tl">
-            No UI Generated Yet
-          </h2>
+          <h2 class="typography-w-400 typography-f-s typography-sz-tl">No UI Generated Yet</h2>
           <p class="typography-f-s typography-sz-bl">
-            Describe your desired UI in the left panel and click 'Generate UI'
-            to see the result here.
+            Describe your desired UI in the left panel and click 'Generate UI' to see the result here.
           </p>
         </div>
-      </section>`;
+      </section>`
 
-    if (this.#renderMode === "surfaces") {
-      const surfaces = this.#processor.getSurfaces();
+    if (this.#renderMode === 'surfaces') {
+      const surfaces = this.#processor.getSurfaces()
 
       if (surfaces.size === 0) {
-        return renderNoData();
+        return renderNoData()
       }
 
       return html`<section id="surfaces">
         ${repeat(
-        this.#processor.getSurfaces(),
-        ([surfaceId]) => surfaceId,
-        ([surfaceId, surface]) => {
-          return html`<a2ui-surface
+          this.#processor.getSurfaces(),
+          ([surfaceId]) => surfaceId,
+          ([surfaceId, surface]) => {
+            return html`<a2ui-surface
               .surfaceId=${surfaceId}
               .surface=${surface}
               .processor=${this.#processor}
-            ></a2-uisurface>`;
-        }
-      )}
-      </section>`;
+            ></a2-uisurface>`
+          },
+        )}
+      </section>`
     }
 
     if (!this.#lastMessages) {
-      return renderNoData();
+      return renderNoData()
     }
 
     return html`<section id="messages">
       <div>${JSON.stringify(this.#lastMessages, null, 2)}</div>
       <button
         @click=${async () => {
-        const content = JSON.stringify(this.#lastMessages, null, 2);
-        await navigator.clipboard.writeText(content);
+          const content = JSON.stringify(this.#lastMessages, null, 2)
+          await navigator.clipboard.writeText(content)
 
-        this.snackbar(html`Copied to clipboard`, SnackType.INFORMATION);
-      }}
+          this.snackbar(html`Copied to clipboard`, SnackType.INFORMATION)
+        }}
       >
         <span class="g-icon filled round">content_copy</span> Copy to Clipboard
       </button>
-    </section>`;
+    </section>`
   }
 
   #processImage(file: File) {
-    this.#processingImage = true;
+    this.#processingImage = true
 
-    const reader = new FileReader();
-    reader.addEventListener("loadend", () => {
-      this.#processingImage = false;
-      const file = reader.result as string;
-      if (!file.startsWith("data:image/")) {
-        return;
+    const reader = new FileReader()
+    reader.addEventListener('loadend', () => {
+      this.#processingImage = false
+      const file = reader.result as string
+      if (!file.startsWith('data:image/')) {
+        return
       }
 
-      this.#image = new Image();
-      this.#image.src = file;
-    });
-    reader.addEventListener("error", () => {
-      this.#processingImage = false;
-    });
-    reader.addEventListener("false", () => {
-      this.#processingImage = false;
-    });
-    reader.readAsDataURL(file);
+      this.#image = new Image()
+      this.#image.src = file
+    })
+    reader.addEventListener('error', () => {
+      this.#processingImage = false
+    })
+    reader.addEventListener('false', () => {
+      this.#processingImage = false
+    })
+    reader.readAsDataURL(file)
   }
 
   #renderInput() {
@@ -589,94 +567,88 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
       ${this.#image}
       <button
         @click=${() => {
-        this.#image = null;
-      }}
+          this.#image = null
+        }}
         type="button"
       >
         <span class="g-icon filled round">delete</span>
       </button>
-    </div>`;
+    </div>`
 
-    const dragView = html` <div class="g-icon large filled round color-c-n50">
-        check_circle
-      </div>
-      <p>Drop your image</p>`;
+    const dragView = html` <div class="g-icon large filled round color-c-n50">check_circle</div>
+      <p>Drop your image</p>`
 
     const processingView = html`<p>
-      <span class="g-icon filled round rotate color-c-n50"
-        >progress_activity</span
-      >Processing image...
-    </p>`;
+      <span class="g-icon filled round rotate color-c-n50">progress_activity</span>Processing image...
+    </p>`
 
-    const defaultView = html` <div class="g-icon large filled round upload">
-        upload
-      </div>
+    const defaultView = html` <div class="g-icon large filled round upload">upload</div>
       <p>Drag &amp; drop an image here, or click upload</p>
       <div>
         <button
           class=${classMap({
-      "typography-w-500": true,
-      "typography-f-s": true,
-      "typography-sz-bl": true,
-    })}
+            'typography-w-500': true,
+            'typography-f-s': true,
+            'typography-sz-bl': true,
+          })}
           ?disabled=${this.#requesting}
           type="button"
           @click=${() => {
-        const file = document.createElement("input");
-        file.type = "file";
-        file.accept = "image/*";
-        file.click();
+            const file = document.createElement('input')
+            file.type = 'file'
+            file.accept = 'image/*'
+            file.click()
 
-        file.addEventListener("input", () => {
-          if (!file.files) {
-            return;
-          }
+            file.addEventListener('input', () => {
+              if (!file.files) {
+                return
+              }
 
-          this.#processImage(file.files[0]);
-        });
-      }}
+              this.#processImage(file.files[0])
+            })
+          }}
         >
           Upload Image
         </button>
-      </div>`;
+      </div>`
 
-    let view: TemplateResult | symbol = nothing;
+    let view: TemplateResult | symbol = nothing
     if (this.#draggingImage) {
-      view = dragView;
+      view = dragView
     } else if (this.#processingImage) {
-      view = processingView;
+      view = processingView
     } else if (this.#image) {
-      view = imageView;
+      view = imageView
     } else {
-      view = defaultView;
+      view = defaultView
     }
 
     return html`
       <div id="controls">
         <button
           class=${classMap({
-      active: this.userMode === "upload",
-      "typography-w-400": true,
-      "typography-f-s": true,
-      "typography-sz-tm": true,
-    })}
+            active: this.userMode === 'upload',
+            'typography-w-400': true,
+            'typography-f-s': true,
+            'typography-sz-tm': true,
+          })}
           @click=${() => {
-        this.userMode = "upload";
-      }}
+            this.userMode = 'upload'
+          }}
           type="button"
         >
           <span class="g-icon filled round">upload</span>Upload
         </button>
         <button
           class=${classMap({
-        active: this.userMode === "sketch",
-        "typography-w-400": true,
-        "typography-f-s": true,
-        "typography-sz-tm": true,
-      })}
+            active: this.userMode === 'sketch',
+            'typography-w-400': true,
+            'typography-f-s': true,
+            'typography-sz-tm': true,
+          })}
           @click=${() => {
-        this.userMode = "sketch";
-      }}
+            this.userMode = 'sketch'
+          }}
           type="button"
         >
           <span class="g-icon filled round">draw</span>Sketch
@@ -684,147 +656,123 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
       </div>
       <div
         @dragstart=${(evt: Event) => {
-        evt.preventDefault();
-      }}
+          evt.preventDefault()
+        }}
         @dragenter=${(evt: Event) => {
-        evt.preventDefault();
-        this.#draggingImage = true;
-      }}
+          evt.preventDefault()
+          this.#draggingImage = true
+        }}
         @dragleave=${(evt: Event) => {
-        evt.preventDefault();
-        this.#draggingImage = false;
-      }}
+          evt.preventDefault()
+          this.#draggingImage = false
+        }}
         @dragover=${(evt: Event) => {
-        evt.preventDefault();
-      }}
+          evt.preventDefault()
+        }}
         @drop=${(evt: DragEvent) => {
-        evt.preventDefault();
-        this.#draggingImage = false;
+          evt.preventDefault()
+          this.#draggingImage = false
 
-        if (!evt.dataTransfer) {
-          return;
-        }
+          if (!evt.dataTransfer) {
+            return
+          }
 
-        if (evt.dataTransfer.files.length === 0) {
-          return;
-        }
+          if (evt.dataTransfer.files.length === 0) {
+            return
+          }
 
-        this.#processImage(evt.dataTransfer.files[0]);
-      }}
+          this.#processImage(evt.dataTransfer.files[0])
+        }}
         id="upload"
-        class=${classMap({ active: this.userMode === "upload" })}
+        class=${classMap({ active: this.userMode === 'upload' })}
       >
         ${view}
       </div>
-      <div
-        id="sketch"
-        class=${classMap({ active: this.userMode === "sketch" })}
-      >
+      <div id="sketch" class=${classMap({ active: this.userMode === 'sketch' })}>
         <drawable-canvas></drawable-canvas>
       </div>
       <textarea
         name="instructions"
         class=${classMap({
-        "typography-w-400": true,
-        "typography-f-s": true,
-        "typography-sz-bl": true,
-      })}
+          'typography-w-400': true,
+          'typography-f-s': true,
+          'typography-sz-bl': true,
+        })}
         @keydown=${(evt: KeyboardEvent) => {
-        if (evt.key !== "Enter" || evt.shiftKey) {
-          return;
-        }
+          if (evt.key !== 'Enter' || evt.shiftKey) {
+            return
+          }
 
-        if (!(evt.target instanceof HTMLTextAreaElement)) {
-          return;
-        }
+          if (!(evt.target instanceof HTMLTextAreaElement)) {
+            return
+          }
 
-        evt.preventDefault();
-        const form = evt.target.closest("form")!;
-        form.dispatchEvent(new SubmitEvent("submit", { bubbles: true }));
-      }}
+          evt.preventDefault()
+          const form = evt.target.closest('form')!
+          form.dispatchEvent(new SubmitEvent('submit', { bubbles: true }))
+        }}
         placeholder="Optional: Provide a text description with more details."
       ></textarea>
       <button
         ?disabled=${this.#requesting}
         class=${classMap({
-        "typography-w-500": true,
-        "typography-f-s": true,
-        "typography-sz-bl": true,
-      })}
+          'typography-w-500': true,
+          'typography-f-s': true,
+          'typography-sz-bl': true,
+        })}
         type="submit"
       >
         Generate UI
       </button>
-    `;
+    `
   }
 
   #renderHeader() {
-    return html`<header
-      class="typography-w-400 typography-f-sf typography-sz-tm"
-    >
-      UI Generator
-    </header>`;
+    return html`<header class="typography-w-400 typography-f-sf typography-sz-tm">UI Generator</header>`
   }
 
   #renderMain() {
     return html`<section id="main">
-      <ui-splitter
-        direction=${"horizontal"}
-        name="layout-main"
-        split="[0.20, 0.80]"
-        .minSegmentSizeHorizontal=${325}
-      >
+      <ui-splitter direction=${'horizontal'} name="layout-main" split="[0.20, 0.80]" .minSegmentSizeHorizontal=${325}>
         <form
           id="controls-container"
           slot="slot-0"
           @submit=${async (evt: SubmitEvent) => {
-        evt.preventDefault();
-        const formData = new FormData(evt.target as HTMLFormElement);
-        const instructions = formData.get("instructions");
-        if (instructions === null) {
-          return;
-        }
+            evt.preventDefault()
+            const formData = new FormData(evt.target as HTMLFormElement)
+            const instructions = formData.get('instructions')
+            if (instructions === null) {
+              return
+            }
 
-        let img: HTMLImageElement | null = this.#image;
-        if (this.userMode === "sketch" && this.#drawableCanvas) {
-          img = await this.#drawableCanvas.getValue();
-        }
+            let img: HTMLImageElement | null = this.#image
+            if (this.userMode === 'sketch' && this.#drawableCanvas) {
+              img = await this.#drawableCanvas.getValue()
+            }
 
-        const messages = await this.#processRequest(
-          img,
-          instructions as string
-        );
-        this.#lastMessages = messages;
-        this.#processor.clearSurfaces();
-        this.#processor.processMessages(messages);
-      }}
+            const messages = await this.#processRequest(img, instructions as string)
+            this.#lastMessages = messages
+            this.#processor.clearSurfaces()
+            this.#processor.processMessages(messages)
+          }}
         >
-          <h2 class="typography-w-400 typography-f-s typography-sz-tl">
-            Describe your UI
-          </h2>
+          <h2 class="typography-w-400 typography-f-s typography-sz-tl">Describe your UI</h2>
           ${this.#renderInput()}
         </form>
         <div id="surface-container" slot="slot-1">
-          <h2
-            class="typography-w-400 typography-f-s typography-sz-tl layout-sp-bt"
-          >
+          <h2 class="typography-w-400 typography-f-s typography-sz-tl layout-sp-bt">
             Generated UI
             <button
               id="render-mode"
               @click=${() => {
-        this.renderMode =
-          this.renderMode === "messages" ? "surfaces" : "messages";
-      }}
+                this.renderMode = this.renderMode === 'messages' ? 'surfaces' : 'messages'
+              }}
             >
-              <span
-                class=${classMap({ active: this.#renderMode === "surfaces" })}
-              >
+              <span class=${classMap({ active: this.#renderMode === 'surfaces' })}>
                 <span class="g-icon filled round">mobile_layout</span>Surfaces
               </span>
 
-              <span
-                class=${classMap({ active: this.#renderMode === "messages" })}
-              >
+              <span class=${classMap({ active: this.#renderMode === 'messages' })}>
                 <span class="g-icon filled round">communication</span>A2UI
               </span>
             </button>
@@ -832,30 +780,29 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
           ${this.#renderSurfacesOrMessages()}
         </div>
       </ui-splitter>
-    </section>`;
+    </section>`
   }
 
   #renderSnackbar() {
     return html`<ui-snackbar
       ${ref((el: Element | undefined) => {
-      if (!el) {
-        this.#snackbar = undefined;
-      }
+        if (!el) {
+          this.#snackbar = undefined
+        }
 
-      this.#snackbar = el as Snackbar;
-      for (const pendingMessage of this.#pendingSnackbarMessages) {
-        const { message, id, persistent, type, actions } =
-          pendingMessage.message;
-        this.snackbar(message, type, actions, persistent, id);
-      }
+        this.#snackbar = el as Snackbar
+        for (const pendingMessage of this.#pendingSnackbarMessages) {
+          const { message, id, persistent, type, actions } = pendingMessage.message
+          this.snackbar(message, type, actions, persistent, id)
+        }
 
-      this.#pendingSnackbarMessages.length = 0;
-    })}
-    ></ui-snackbar>`;
+        this.#pendingSnackbarMessages.length = 0
+      })}
+    ></ui-snackbar>`
   }
 
   #renderUI() {
-    return [this.#renderHeader(), this.#renderMain(), this.#renderSnackbar()];
+    return [this.#renderHeader(), this.#renderMain(), this.#renderSnackbar()]
   }
 
   snackbar(
@@ -864,7 +811,7 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
     actions: SnackbarAction[] = [],
     persistent = false,
     id = globalThis.crypto.randomUUID(),
-    replaceAll = false
+    replaceAll = false,
   ) {
     if (!this.#snackbar) {
       this.#pendingSnackbarMessages.push({
@@ -876,8 +823,8 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
           actions,
         },
         replaceAll,
-      });
-      return;
+      })
+      return
     }
 
     return this.#snackbar.show(
@@ -888,23 +835,23 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
         persistent,
         actions,
       },
-      replaceAll
-    );
+      replaceAll,
+    )
   }
 
   unsnackbar(id?: SnackbarUUID) {
     if (!this.#snackbar) {
-      return;
+      return
     }
 
-    this.#snackbar.hide(id);
+    this.#snackbar.hide(id)
   }
 
   render() {
     if (!this.#ready) {
-      return html`Loading...`;
+      return html`Loading...`
     }
 
-    return this.#renderUI();
+    return this.#renderUI()
   }
 }

@@ -14,13 +14,9 @@
  * limitations under the License.
  */
 
-import type { z } from "zod";
-import type {
-  StringValueSchema,
-  NumberValueSchema,
-  BooleanValueSchema,
-} from "../schema/common-types.js";
+import type { z } from 'zod'
+import type { StringValueSchema, NumberValueSchema, BooleanValueSchema } from '../schema/common-types.js'
 
-export type StringValue = z.infer<typeof StringValueSchema>;
-export type NumberValue = z.infer<typeof NumberValueSchema>;
-export type BooleanValue = z.infer<typeof BooleanValueSchema>;
+export type StringValue = z.infer<typeof StringValueSchema>
+export type NumberValue = z.infer<typeof NumberValueSchema>
+export type BooleanValue = z.infer<typeof BooleanValueSchema>

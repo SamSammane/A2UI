@@ -14,22 +14,22 @@
  * limitations under the License.
  */
 
-import { html, css, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { Root } from "./root.js";
-import { StateEvent } from "../events/events.js";
-import { classMap } from "lit/directives/class-map.js";
-import * as Types from "@a2ui/web_core/types/types";
-import { styleMap } from "lit/directives/style-map.js";
-import { structuralStyles } from "./styles.js";
+import { html, css, nothing } from 'lit'
+import { customElement, property } from 'lit/decorators.js'
+import { Root } from './root.js'
+import { StateEvent } from '../events/events.js'
+import { classMap } from 'lit/directives/class-map.js'
+import * as Types from '@a2ui/web_core/types/types'
+import { styleMap } from 'lit/directives/style-map.js'
+import { structuralStyles } from './styles.js'
 
-@customElement("a2ui-button")
+@customElement('a2ui-button')
 export class Button extends Root {
   @property()
-  accessor action: Types.Action | null = null;
+  accessor action: Types.Action | null = null
 
   @property()
-  accessor primary: boolean | null = false;
+  accessor primary: boolean | null = false
 
   static styles = [
     structuralStyles,
@@ -40,29 +40,27 @@ export class Button extends Root {
         min-height: 0;
       }
     `,
-  ];
+  ]
 
   render() {
     return html`<button
       class=${classMap(this.theme.components.Button)}
-      style=${this.theme.additionalStyles?.Button
-        ? styleMap(this.theme.additionalStyles?.Button)
-        : nothing}
+      style=${this.theme.additionalStyles?.Button ? styleMap(this.theme.additionalStyles?.Button) : nothing}
       @click=${() => {
         if (!this.action) {
-          return;
+          return
         }
-        const evt = new StateEvent<"a2ui.action">({
-          eventType: "a2ui.action",
+        const evt = new StateEvent<'a2ui.action'>({
+          eventType: 'a2ui.action',
           action: this.action,
           dataContextPath: this.dataContextPath,
           sourceComponentId: this.id,
           sourceComponent: this.component,
-        });
-        this.dispatchEvent(evt);
+        })
+        this.dispatchEvent(evt)
       }}
     >
       <slot></slot>
-    </button>`;
+    </button>`
   }
 }

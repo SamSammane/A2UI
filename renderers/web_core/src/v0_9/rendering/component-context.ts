@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-import { DataContext } from "./data-context.js";
-import { ComponentModel } from "../state/component-model.js";
-import type { SurfaceModel } from "../state/surface-model.js";
-import type { SurfaceComponentsModel } from "../state/surface-components-model.js";
-import { A2uiStateError } from "../errors.js";
+import { DataContext } from './data-context.js'
+import { ComponentModel } from '../state/component-model.js'
+import type { SurfaceModel } from '../state/surface-model.js'
+import type { SurfaceComponentsModel } from '../state/surface-components-model.js'
+import { A2uiStateError } from '../errors.js'
 
 /**
  * Context provided to components during rendering.
@@ -26,11 +26,11 @@ import { A2uiStateError } from "../errors.js";
  */
 export class ComponentContext {
   /** The state model for this specific component. */
-  readonly componentModel: ComponentModel;
+  readonly componentModel: ComponentModel
   /** The data context scoped to this component's position in the visual hierarchy. */
-  readonly dataContext: DataContext;
+  readonly dataContext: DataContext
   /** The collection of all component models for the current surface. */
-  readonly surfaceComponents: SurfaceComponentsModel;
+  readonly surfaceComponents: SurfaceComponentsModel
 
   /**
    * Creates a new component context.
@@ -39,22 +39,18 @@ export class ComponentContext {
    * @param componentId The ID of the component.
    * @param dataModelBasePath The base path for data model access (default: '/').
    */
-  constructor(
-    surface: SurfaceModel<any>,
-    componentId: string,
-    dataModelBasePath: string = "/",
-  ) {
-    const model = surface.componentsModel.get(componentId);
+  constructor(surface: SurfaceModel<any>, componentId: string, dataModelBasePath: string = '/') {
+    const model = surface.componentsModel.get(componentId)
     if (!model) {
-      throw new A2uiStateError(`Component not found: ${componentId}`);
+      throw new A2uiStateError(`Component not found: ${componentId}`)
     }
-    this.componentModel = model;
-    this.surfaceComponents = surface.componentsModel;
-    this.dataContext = new DataContext(surface.dataModel, dataModelBasePath);
-    this._actionDispatcher = (action) => surface.dispatchAction(action);
+    this.componentModel = model
+    this.surfaceComponents = surface.componentsModel
+    this.dataContext = new DataContext(surface.dataModel, dataModelBasePath)
+    this._actionDispatcher = (action) => surface.dispatchAction(action)
   }
 
-  private _actionDispatcher: (action: any) => Promise<void>;
+  private _actionDispatcher: (action: any) => Promise<void>
 
   /**
    * Dispatches an action from the component.
@@ -62,6 +58,6 @@ export class ComponentContext {
    * @param action The action to dispatch.
    */
   dispatchAction(action: any): Promise<void> {
-    return this._actionDispatcher(action);
+    return this._actionDispatcher(action)
   }
 }

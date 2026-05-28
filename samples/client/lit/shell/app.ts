@@ -14,68 +14,56 @@
  * limitations under the License.
  */
 
-import { SignalWatcher } from "@lit-labs/signals";
-import { provide } from "@lit/context";
-import {
-  LitElement,
-  html,
-  css,
-  nothing,
-  HTMLTemplateResult,
-  unsafeCSS,
-} from "lit";
-import { customElement, state } from "lit/decorators.js";
-import { theme as uiTheme } from "./theme/default-theme.js";
-import { A2UIClient } from "./client.js";
-import {
-  SnackbarAction,
-  SnackbarMessage,
-  SnackbarUUID,
-  SnackType,
-} from "./types/types.js";
-import { type Snackbar } from "./ui/snackbar.js";
-import { repeat } from "lit/directives/repeat.js";
-import { v0_8 } from "@a2ui/lit";
-import * as UI from "@a2ui/lit/ui";
+import { SignalWatcher } from '@lit-labs/signals'
+import { provide } from '@lit/context'
+import { LitElement, html, css, nothing, HTMLTemplateResult, unsafeCSS } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { theme as uiTheme } from './theme/default-theme.js'
+import { A2UIClient } from './client.js'
+import { SnackbarAction, SnackbarMessage, SnackbarUUID, SnackType } from './types/types.js'
+import { type Snackbar } from './ui/snackbar.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { v0_8 } from '@a2ui/lit'
+import * as UI from '@a2ui/lit/ui'
 
 // App elements.
-import "./ui/ui.js";
+import './ui/ui.js'
 
 // Configurations
-import { AppConfig } from "./configs/types.js";
-import { config as restaurantConfig } from "./configs/restaurant.js";
-import { config as contactsConfig } from "./configs/contacts.js";
-import { styleMap } from "lit/directives/style-map.js";
-import { renderMarkdown } from "@a2ui/markdown-it";
+import { AppConfig } from './configs/types.js'
+import { config as restaurantConfig } from './configs/restaurant.js'
+import { config as contactsConfig } from './configs/contacts.js'
+import { styleMap } from 'lit/directives/style-map.js'
+import { renderMarkdown } from '@a2ui/markdown-it'
 
 const configs: Record<string, AppConfig> = {
   restaurant: restaurantConfig,
   contacts: contactsConfig,
-};
+}
 
-@customElement("a2ui-shell")
+@customElement('a2ui-shell')
 export class A2UILayoutEditor extends SignalWatcher(LitElement) {
   @provide({ context: UI.Context.theme })
-  accessor theme: v0_8.Types.Theme = uiTheme;
+  accessor theme: v0_8.Types.Theme = uiTheme
 
   @provide({ context: UI.Context.markdown })
-  accessor markdownRenderer: v0_8.Types.MarkdownRenderer = renderMarkdown;
+  accessor markdownRenderer: v0_8.Types.MarkdownRenderer = renderMarkdown
 
   @state()
-  accessor #requesting = false;
+  accessor #requesting = false
 
   @state()
-  accessor #error: string | null = null;
+  accessor #error: string | null = null
 
   @state()
-  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] = [];
+  accessor #lastMessages: v0_8.Types.ServerToClientMessage[] = []
 
   @state()
-  accessor config: AppConfig = configs.contacts;
+  accessor config: AppConfig = configs.contacts
 
   @state()
-  accessor #loadingTextIndex = 0;
-  #loadingInterval: number | undefined;
+  accessor #loadingTextIndex = 0
+  #loadingInterval: number | undefined
 
   static styles = [
     unsafeCSS(v0_8.Styles.structuralStyles),
@@ -101,8 +89,7 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
         margin-bottom: var(--bb-grid-size-6);
         display: block;
         margin: 0 auto;
-        background: var(--background-image-light) center center / contain
-          no-repeat;
+        background: var(--background-image-light) center center / contain no-repeat;
       }
 
       #surfaces {
@@ -206,14 +193,14 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
           pointer-events: none;
 
           &::before {
-            content: "dark_mode";
+            content: 'dark_mode';
           }
         }
       }
 
       @container style(--color-scheme: dark) {
         .theme-toggle .g-icon::before {
-          content: "light_mode";
+          content: 'light_mode';
           color: var(--n-90);
         }
 
@@ -268,101 +255,92 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
         }
       }
     `,
-  ];
+  ]
 
-  #processor = v0_8.Data.createSignalA2uiMessageProcessor();
-  #a2uiClient = new A2UIClient();
-  #snackbar: Snackbar | undefined = undefined;
+  #processor = v0_8.Data.createSignalA2uiMessageProcessor()
+  #a2uiClient = new A2UIClient()
+  #snackbar: Snackbar | undefined = undefined
   #pendingSnackbarMessages: Array<{
-    message: SnackbarMessage;
-    replaceAll: boolean;
-  }> = [];
+    message: SnackbarMessage
+    replaceAll: boolean
+  }> = []
 
   #maybeRenderError() {
-    if (!this.#error) return nothing;
+    if (!this.#error) return nothing
 
-    return html`<div class="error">${this.#error}</div>`;
+    return html`<div class="error">${this.#error}</div>`
   }
 
   connectedCallback() {
-    super.connectedCallback();
+    super.connectedCallback()
 
     // Load config from URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const appKey = urlParams.get("app");
-    this.config = (appKey && configs[appKey]) || configs.contacts;
+    const urlParams = new URLSearchParams(window.location.search)
+    const appKey = urlParams.get('app')
+    this.config = (appKey && configs[appKey]) || configs.contacts
 
     // Apply the theme directly, which will use the Lit context.
     if (this.config.theme) {
-      this.theme = this.config.theme;
+      this.theme = this.config.theme
     }
 
-    window.document.title = this.config.title;
-    window.document.documentElement.style.setProperty(
-      "--background",
-      this.config.background
-    );
+    window.document.title = this.config.title
+    window.document.documentElement.style.setProperty('--background', this.config.background)
 
     // Initialize client with configured URL
-    this.#a2uiClient = new A2UIClient(this.config.serverUrl);
+    this.#a2uiClient = new A2UIClient(this.config.serverUrl)
   }
 
   render() {
-    return [
-      this.#renderThemeToggle(),
-      this.#maybeRenderForm(),
-      this.#maybeRenderData(),
-      this.#maybeRenderError(),
-    ];
+    return [this.#renderThemeToggle(), this.#maybeRenderForm(), this.#maybeRenderData(), this.#maybeRenderError()]
   }
 
   #renderThemeToggle() {
     return html` <div>
       <button
         @click=${(evt: Event) => {
-        if (!(evt.target instanceof HTMLButtonElement)) return;
-        const { colorScheme } = window.getComputedStyle(evt.target);
-        if (colorScheme === "dark") {
-          document.body.classList.add("light");
-          document.body.classList.remove("dark");
-        } else {
-          document.body.classList.add("dark");
-          document.body.classList.remove("light");
-        }
-      }}
+          if (!(evt.target instanceof HTMLButtonElement)) return
+          const { colorScheme } = window.getComputedStyle(evt.target)
+          if (colorScheme === 'dark') {
+            document.body.classList.add('light')
+            document.body.classList.remove('dark')
+          } else {
+            document.body.classList.add('dark')
+            document.body.classList.remove('light')
+          }
+        }}
         class="theme-toggle"
       >
         <span class="g-icon filled-heavy"></span>
       </button>
-    </div>`;
+    </div>`
   }
 
   #maybeRenderForm() {
-    if (this.#requesting) return nothing;
-    if (this.#lastMessages.length > 0) return nothing;
+    if (this.#requesting) return nothing
+    if (this.#lastMessages.length > 0) return nothing
 
     return html` <form
       @submit=${async (evt: Event) => {
-        evt.preventDefault();
+        evt.preventDefault()
         if (!(evt.target instanceof HTMLFormElement)) {
-          return;
+          return
         }
-        const data = new FormData(evt.target);
-        const body = data.get("body") ?? null;
+        const data = new FormData(evt.target)
+        const body = data.get('body') ?? null
         if (!body) {
-          return;
+          return
         }
-        const message = body as v0_8.Types.A2UIClientEventMessage;
-        await this.#sendAndProcessMessage(message);
+        const message = body as v0_8.Types.A2UIClientEventMessage
+        await this.#sendAndProcessMessage(message)
       }}
     >
       ${this.config.heroImage
         ? html`<div
             style=${styleMap({
-          "--background-image-light": `url(${this.config.heroImage})`,
-          "--background-image-dark": `url(${this.config.heroImageDark ?? this.config.heroImage
-            })`,
-        })}
+              '--background-image-light': `url(${this.config.heroImage})`,
+              '--background-image-dark': `url(${this.config.heroImageDark ?? this.config.heroImage})`,
+            })}
             id="hero-img"
           ></div>`
         : nothing}
@@ -381,143 +359,126 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
           <span class="g-icon filled-heavy">send</span>
         </button>
       </div>
-    </form>`;
+    </form>`
   }
 
   #startLoadingAnimation() {
-    if (
-      Array.isArray(this.config.loadingText) &&
-      this.config.loadingText.length > 1
-    ) {
-      this.#loadingTextIndex = 0;
+    if (Array.isArray(this.config.loadingText) && this.config.loadingText.length > 1) {
+      this.#loadingTextIndex = 0
       this.#loadingInterval = window.setInterval(() => {
-        this.#loadingTextIndex =
-          (this.#loadingTextIndex + 1) %
-          (this.config.loadingText as string[]).length;
-      }, 2000);
+        this.#loadingTextIndex = (this.#loadingTextIndex + 1) % (this.config.loadingText as string[]).length
+      }, 2000)
     }
   }
 
   #stopLoadingAnimation() {
     if (this.#loadingInterval) {
-      clearInterval(this.#loadingInterval);
-      this.#loadingInterval = undefined;
+      clearInterval(this.#loadingInterval)
+      this.#loadingInterval = undefined
     }
   }
 
-  async #sendMessage(
-    message: v0_8.Types.A2UIClientEventMessage
-  ): Promise<v0_8.Types.ServerToClientMessage[]> {
+  async #sendMessage(message: v0_8.Types.A2UIClientEventMessage): Promise<v0_8.Types.ServerToClientMessage[]> {
     try {
-      this.#requesting = true;
-      this.#startLoadingAnimation();
-      const response = this.#a2uiClient.send(message);
-      await response;
-      this.#requesting = false;
-      this.#stopLoadingAnimation();
+      this.#requesting = true
+      this.#startLoadingAnimation()
+      const response = this.#a2uiClient.send(message)
+      await response
+      this.#requesting = false
+      this.#stopLoadingAnimation()
 
-      return response;
+      return response
     } catch (err) {
-      this.snackbar(err as string, SnackType.ERROR);
+      this.snackbar(err as string, SnackType.ERROR)
     } finally {
-      this.#requesting = false;
-      this.#stopLoadingAnimation();
+      this.#requesting = false
+      this.#stopLoadingAnimation()
     }
 
-    return [];
+    return []
   }
 
   #maybeRenderData() {
     if (this.#requesting) {
-      let text = "Awaiting an answer...";
+      let text = 'Awaiting an answer...'
       if (this.config.loadingText) {
         if (Array.isArray(this.config.loadingText)) {
-          text = this.config.loadingText[this.#loadingTextIndex];
+          text = this.config.loadingText[this.#loadingTextIndex]
         } else {
-          text = this.config.loadingText;
+          text = this.config.loadingText
         }
       }
 
       return html` <div class="pending">
         <div class="spinner"></div>
         <div class="loading-text">${text}</div>
-      </div>`;
+      </div>`
     }
 
-    const surfaces = this.#processor.getSurfaces();
+    const surfaces = this.#processor.getSurfaces()
     if (surfaces.size === 0) {
-      return nothing;
+      return nothing
     }
 
     return html`<section id="surfaces">
       ${repeat(
-      this.#processor.getSurfaces(),
-      ([surfaceId]) => surfaceId,
-      ([surfaceId, surface]) => {
-        return html`<a2ui-surface
-              @a2uiaction=${async (
-          evt: v0_8.Events.StateEvent<"a2ui.action">
-        ) => {
-            const [target] = evt.composedPath();
-            if (!(target instanceof HTMLElement)) {
-              return;
-            }
-
-            const context: v0_8.Types.A2UIClientEventMessage["userAction"]["context"] =
-              {};
-            if (evt.detail.action.context) {
-              const srcContext = evt.detail.action.context;
-              for (const item of srcContext) {
-                if (item.value.literalBoolean) {
-                  context[item.key] = item.value.literalBoolean;
-                } else if (item.value.literalNumber) {
-                  context[item.key] = item.value.literalNumber;
-                } else if (item.value.literalString) {
-                  context[item.key] = item.value.literalString;
-                } else if (item.value.path) {
-                  const path = this.#processor.resolvePath(
-                    item.value.path,
-                    evt.detail.dataContextPath
-                  );
-                  const value = this.#processor.getData(
-                    evt.detail.sourceComponent,
-                    path,
-                    surfaceId
-                  );
-                  context[item.key] = value;
+        this.#processor.getSurfaces(),
+        ([surfaceId]) => surfaceId,
+        ([surfaceId, surface]) => {
+          return html`<a2ui-surface
+              @a2uiaction=${async (evt: v0_8.Events.StateEvent<'a2ui.action'>) => {
+                const [target] = evt.composedPath()
+                if (!(target instanceof HTMLElement)) {
+                  return
                 }
-              }
-            }
 
-            const message: v0_8.Types.A2UIClientEventMessage = {
-              userAction: {
-                name: evt.detail.action.name,
-                surfaceId,
-                sourceComponentId: target.id,
-                timestamp: new Date().toISOString(),
-                context,
-              },
-            };
+                const context: v0_8.Types.A2UIClientEventMessage['userAction']['context'] = {}
+                if (evt.detail.action.context) {
+                  const srcContext = evt.detail.action.context
+                  for (const item of srcContext) {
+                    if (item.value.literalBoolean) {
+                      context[item.key] = item.value.literalBoolean
+                    } else if (item.value.literalNumber) {
+                      context[item.key] = item.value.literalNumber
+                    } else if (item.value.literalString) {
+                      context[item.key] = item.value.literalString
+                    } else if (item.value.path) {
+                      const path = this.#processor.resolvePath(item.value.path, evt.detail.dataContextPath)
+                      const value = this.#processor.getData(evt.detail.sourceComponent, path, surfaceId)
+                      context[item.key] = value
+                    }
+                  }
+                }
 
-            await this.#sendAndProcessMessage(message);
-          }}
+                const message: v0_8.Types.A2UIClientEventMessage = {
+                  userAction: {
+                    name: evt.detail.action.name,
+                    surfaceId,
+                    sourceComponentId: target.id,
+                    timestamp: new Date().toISOString(),
+                    context,
+                  },
+                }
+
+                await this.#sendAndProcessMessage(message)
+              }}
               .surfaceId=${surfaceId}
               .surface=${surface}
               .processor=${this.#processor}
-            ></a2-uisurface>`;
-      }
-    )}
-    </section>`;
+            ></a2-uisurface>`
+        },
+      )}
+    </section>`
   }
 
   async #sendAndProcessMessage(request) {
-    const messages = await this.#sendMessage(request);
+    const messages = await this.#sendMessage(request)
 
-    console.log(messages);
+    console.log(messages)
 
-    this.#lastMessages = messages;
-    this.#processor.clearSurfaces();
-    this.#processor.processMessages(messages);
+    this.#lastMessages = messages
+    this.#processor.clearSurfaces()
+    this.#processor.processMessages(messages)
   }
 
   snackbar(
@@ -526,7 +487,7 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
     actions: SnackbarAction[] = [],
     persistent = false,
     id = globalThis.crypto.randomUUID(),
-    replaceAll = false
+    replaceAll = false,
   ) {
     if (!this.#snackbar) {
       this.#pendingSnackbarMessages.push({
@@ -538,8 +499,8 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
           actions,
         },
         replaceAll,
-      });
-      return;
+      })
+      return
     }
 
     return this.#snackbar.show(
@@ -550,15 +511,15 @@ export class A2UILayoutEditor extends SignalWatcher(LitElement) {
         persistent,
         actions,
       },
-      replaceAll
-    );
+      replaceAll,
+    )
   }
 
   unsnackbar(id?: SnackbarUUID) {
     if (!this.#snackbar) {
-      return;
+      return
     }
 
-    this.#snackbar.hide(id);
+    this.#snackbar.hide(id)
   }
 }

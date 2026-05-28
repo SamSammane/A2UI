@@ -23,10 +23,10 @@
  */
 
 // Import A2UI web components (registers custom elements, including QuizCard)
-import "@a2ui/web-lib/ui";
+import '@a2ui/web-lib/ui'
 
-import { ChatOrchestrator } from "./chat-orchestrator";
-import { A2UIRenderer } from "./a2ui-renderer";
+import { ChatOrchestrator } from './chat-orchestrator'
+import { A2UIRenderer } from './a2ui-renderer'
 import {
   onAuthChange,
   signInWithGoogle,
@@ -34,60 +34,60 @@ import {
   getIdToken,
   isFirebaseConfigured,
   checkServerAuthorization,
-} from "./firebase-auth";
+} from './firebase-auth'
 
 // Store current user for display
-let currentUserEmail: string | null = null;
+let currentUserEmail: string | null = null
 
 // Initialize the application
 async function init() {
-  console.log("[Demo] Initializing...");
+  console.log('[Demo] Initializing...')
 
   // Local dev mode: skip auth if Firebase not configured
   if (!isFirebaseConfigured) {
-    console.log("[Demo] Running in local dev mode (no auth required)");
-    currentUserEmail = "Local Dev User";
-    showApp();
-    initializeApp();
-    return;
+    console.log('[Demo] Running in local dev mode (no auth required)')
+    currentUserEmail = 'Local Dev User'
+    showApp()
+    initializeApp()
+    return
   }
 
   // Set up auth state listener
   onAuthChange(async (user) => {
     if (user) {
       // User is authenticated with Firebase, now check server authorization
-      console.log(`[Demo] Firebase auth OK: ${user.email}, checking server authorization...`);
-      const authorized = await checkServerAuthorization();
+      console.log(`[Demo] Firebase auth OK: ${user.email}, checking server authorization...`)
+      const authorized = await checkServerAuthorization()
       if (authorized) {
-        currentUserEmail = user.email;
-        console.log(`[Demo] Authorized: ${user.email}`);
-        showApp();
-        initializeApp();
+        currentUserEmail = user.email
+        console.log(`[Demo] Authorized: ${user.email}`)
+        showApp()
+        initializeApp()
       } else {
         // User authenticated but not authorized - sign them out
-        console.log(`[Demo] Not authorized: ${user.email}`);
-        await signOutUser();
-        showLoginScreen("Your email is not authorized to access this application.");
+        console.log(`[Demo] Not authorized: ${user.email}`)
+        await signOutUser()
+        showLoginScreen('Your email is not authorized to access this application.')
       }
     } else {
-      currentUserEmail = null;
-      console.log("[Demo] Not authenticated");
-      showLoginScreen();
+      currentUserEmail = null
+      console.log('[Demo] Not authenticated')
+      showLoginScreen()
     }
-  });
+  })
 }
 
 // Show login screen
 function showLoginScreen(errorMessage?: string) {
-  const appContainer = document.getElementById("app-container");
-  const loginScreen = document.getElementById("login-screen");
+  const appContainer = document.getElementById('app-container')
+  const loginScreen = document.getElementById('login-screen')
 
-  if (appContainer) appContainer.style.display = "none";
+  if (appContainer) appContainer.style.display = 'none'
 
   if (!loginScreen) {
     // Create login screen
-    const screen = document.createElement("div");
-    screen.id = "login-screen";
+    const screen = document.createElement('div')
+    screen.id = 'login-screen'
     screen.innerHTML = `
       <div class="login-container">
         <div class="login-card">
@@ -109,193 +109,186 @@ function showLoginScreen(errorMessage?: string) {
           <p id="login-error" class="login-error"></p>
         </div>
       </div>
-    `;
-    document.body.insertBefore(screen, document.body.firstChild);
+    `
+    document.body.insertBefore(screen, document.body.firstChild)
 
     // Add login button handler
-    document.getElementById("google-signin-btn")?.addEventListener("click", handleSignIn);
+    document.getElementById('google-signin-btn')?.addEventListener('click', handleSignIn)
   } else {
-    loginScreen.style.display = "flex";
+    loginScreen.style.display = 'flex'
   }
 
   // Show error message if provided
   if (errorMessage) {
-    const errorEl = document.getElementById("login-error");
-    if (errorEl) errorEl.textContent = errorMessage;
+    const errorEl = document.getElementById('login-error')
+    if (errorEl) errorEl.textContent = errorMessage
   }
 }
 
 // Handle sign in
 async function handleSignIn() {
-  const errorEl = document.getElementById("login-error");
-  const btn = document.getElementById("google-signin-btn") as HTMLButtonElement;
+  const errorEl = document.getElementById('login-error')
+  const btn = document.getElementById('google-signin-btn') as HTMLButtonElement
 
-  if (errorEl) errorEl.textContent = "";
-  if (btn) btn.disabled = true;
+  if (errorEl) errorEl.textContent = ''
+  if (btn) btn.disabled = true
 
   try {
     // Firebase sign-in - authorization check happens in onAuthChange listener
-    const user = await signInWithGoogle();
+    const user = await signInWithGoogle()
     if (!user) {
       // User cancelled sign-in
-      if (btn) btn.disabled = false;
+      if (btn) btn.disabled = false
     }
     // If sign-in succeeded, onAuthChange will handle the rest
     // (including server authorization check and showing errors if not authorized)
   } catch (error: any) {
     // Only catches Firebase errors (network issues, etc.), not authorization errors
     if (errorEl) {
-      errorEl.textContent = error.message || "Sign in failed. Please try again.";
+      errorEl.textContent = error.message || 'Sign in failed. Please try again.'
     }
-    if (btn) btn.disabled = false;
+    if (btn) btn.disabled = false
   }
 }
 
 // Show main app
 function showApp() {
-  const loginScreen = document.getElementById("login-screen");
-  const appContainer = document.getElementById("app-container");
+  const loginScreen = document.getElementById('login-screen')
+  const appContainer = document.getElementById('app-container')
 
-  if (loginScreen) loginScreen.style.display = "none";
-  if (appContainer) appContainer.style.display = "flex";
+  if (loginScreen) loginScreen.style.display = 'none'
+  if (appContainer) appContainer.style.display = 'flex'
 
   // Update user display if element exists
-  const userDisplay = document.getElementById("user-email");
+  const userDisplay = document.getElementById('user-email')
   if (userDisplay && currentUserEmail) {
-    userDisplay.textContent = currentUserEmail;
+    userDisplay.textContent = currentUserEmail
   }
 }
 
 // Initialize the main app (called after auth)
 function initializeApp() {
   // Only initialize once
-  if ((window as any).__appInitialized) return;
-  (window as any).__appInitialized = true;
+  if ((window as any).__appInitialized) return
+  ;(window as any).__appInitialized = true
 
   // Initialize the A2UI renderer
-  const renderer = new A2UIRenderer();
+  const renderer = new A2UIRenderer()
 
   // Initialize the chat orchestrator
-  const orchestrator = new ChatOrchestrator(renderer);
+  const orchestrator = new ChatOrchestrator(renderer)
 
   // Set up UI event handlers
-  setupEventHandlers(orchestrator);
+  setupEventHandlers(orchestrator)
 
   // Set up sign out button
-  document.getElementById("sign-out-btn")?.addEventListener("click", async () => {
-    await signOutUser();
-    (window as any).__appInitialized = false;
-  });
+  document.getElementById('sign-out-btn')?.addEventListener('click', async () => {
+    await signOutUser()
+    ;(window as any).__appInitialized = false
+  })
 
-  console.log("[Demo] Ready!");
+  console.log('[Demo] Ready!')
 }
 
 // Export getIdToken for use by API clients
-export { getIdToken };
+export { getIdToken }
 
 function setupEventHandlers(orchestrator: ChatOrchestrator) {
-  const chatInput = document.getElementById("chatInput") as HTMLTextAreaElement;
-  const sendBtn = document.getElementById("sendBtn") as HTMLButtonElement;
-  const chatArea = document.getElementById("chatArea") as HTMLDivElement;
+  const chatInput = document.getElementById('chatInput') as HTMLTextAreaElement
+  const sendBtn = document.getElementById('sendBtn') as HTMLButtonElement
+  const chatArea = document.getElementById('chatArea') as HTMLDivElement
 
   // Auto-resize textarea
-  chatInput.addEventListener("input", () => {
-    chatInput.style.height = "auto";
-    chatInput.style.height = Math.min(chatInput.scrollHeight, 200) + "px";
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto'
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 200) + 'px'
 
     // Enable/disable send button
-    sendBtn.disabled = chatInput.value.trim() === "";
-  });
+    sendBtn.disabled = chatInput.value.trim() === ''
+  })
 
   // Send on Enter (without Shift)
-  chatInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
       if (chatInput.value.trim()) {
-        sendMessage(orchestrator, chatInput, chatArea);
+        sendMessage(orchestrator, chatInput, chatArea)
       }
     }
-  });
+  })
 
   // Send on button click
-  sendBtn.addEventListener("click", () => {
+  sendBtn.addEventListener('click', () => {
     if (chatInput.value.trim()) {
-      sendMessage(orchestrator, chatInput, chatArea);
+      sendMessage(orchestrator, chatInput, chatArea)
     }
-  });
+  })
 
   // Handle suggestion chips
-  document.querySelectorAll(".suggestion-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const prompt = chip.getAttribute("data-prompt");
+  document.querySelectorAll('.suggestion-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const prompt = chip.getAttribute('data-prompt')
       if (prompt) {
-        chatInput.value = prompt;
-        chatInput.dispatchEvent(new Event("input"));
-        sendMessage(orchestrator, chatInput, chatArea);
+        chatInput.value = prompt
+        chatInput.dispatchEvent(new Event('input'))
+        sendMessage(orchestrator, chatInput, chatArea)
       }
-    });
-  });
+    })
+  })
 }
 
-async function sendMessage(
-  orchestrator: ChatOrchestrator,
-  input: HTMLTextAreaElement,
-  chatArea: HTMLDivElement
-) {
-  const message = input.value.trim();
-  if (!message) return;
+async function sendMessage(orchestrator: ChatOrchestrator, input: HTMLTextAreaElement, chatArea: HTMLDivElement) {
+  const message = input.value.trim()
+  if (!message) return
 
   // Clear input
-  input.value = "";
-  input.style.height = "auto";
-  (document.getElementById("sendBtn") as HTMLButtonElement).disabled = true;
+  input.value = ''
+  input.style.height = 'auto'
+  ;(document.getElementById('sendBtn') as HTMLButtonElement).disabled = true
 
   // Hide welcome screen if visible
-  const welcomeScreen = chatArea.querySelector(".welcome-screen");
+  const welcomeScreen = chatArea.querySelector('.welcome-screen')
   if (welcomeScreen) {
-    welcomeScreen.remove();
+    welcomeScreen.remove()
   }
 
   // Add user message
-  addUserMessage(chatArea, message);
+  addUserMessage(chatArea, message)
 
   // Add assistant message placeholder with typing indicator
-  const assistantMessage = addAssistantMessagePlaceholder(chatArea);
+  const assistantMessage = addAssistantMessagePlaceholder(chatArea)
 
   // Scroll to bottom
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chatArea.scrollTop = chatArea.scrollHeight
 
   try {
     // Process the message through the orchestrator
-    await orchestrator.processMessage(message, assistantMessage);
+    await orchestrator.processMessage(message, assistantMessage)
   } catch (error) {
-    console.error("[Demo] Error processing message:", error);
-    setAssistantMessageError(
-      assistantMessage,
-      "I'm sorry, I encountered an error. Please try again."
-    );
+    console.error('[Demo] Error processing message:', error)
+    setAssistantMessageError(assistantMessage, "I'm sorry, I encountered an error. Please try again.")
   }
 
   // Scroll to bottom again after response
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chatArea.scrollTop = chatArea.scrollHeight
 }
 
 function addUserMessage(chatArea: HTMLDivElement, message: string) {
-  const messageEl = document.createElement("div");
-  messageEl.className = "message user";
+  const messageEl = document.createElement('div')
+  messageEl.className = 'message user'
   messageEl.innerHTML = `
     <div class="message-avatar">M</div>
     <div class="message-content">
       <div class="message-sender">You</div>
       <div class="message-text">${escapeHtml(message)}</div>
     </div>
-  `;
-  chatArea.appendChild(messageEl);
+  `
+  chatArea.appendChild(messageEl)
 }
 
 function addAssistantMessagePlaceholder(chatArea: HTMLDivElement): HTMLDivElement {
-  const messageEl = document.createElement("div");
-  messageEl.className = "message assistant";
+  const messageEl = document.createElement('div')
+  messageEl.className = 'message assistant'
   messageEl.innerHTML = `
     <div class="message-avatar">
       <span class="material-symbols-outlined">auto_awesome</span>
@@ -310,23 +303,23 @@ function addAssistantMessagePlaceholder(chatArea: HTMLDivElement): HTMLDivElemen
         </div>
       </div>
     </div>
-  `;
-  chatArea.appendChild(messageEl);
-  return messageEl;
+  `
+  chatArea.appendChild(messageEl)
+  return messageEl
 }
 
 function setAssistantMessageError(messageEl: HTMLDivElement, error: string) {
-  const textEl = messageEl.querySelector(".message-text");
+  const textEl = messageEl.querySelector('.message-text')
   if (textEl) {
-    textEl.innerHTML = `<p style="color: #f87171;">${escapeHtml(error)}</p>`;
+    textEl.innerHTML = `<p style="color: #f87171;">${escapeHtml(error)}</p>`
   }
 }
 
 function escapeHtml(text: string): string {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  const div = document.createElement('div')
+  div.textContent = text
+  return div.innerHTML
 }
 
 // Start the app
-init();
+init()

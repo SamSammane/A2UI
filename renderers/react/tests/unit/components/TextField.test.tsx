@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import {describe, it, expect} from 'vitest';
+import {render, screen, fireEvent} from '@testing-library/react';
 import React from 'react';
-import { TestWrapper, TestRenderer, createSimpleMessages } from '../../utils';
+import {TestWrapper, TestRenderer, createSimpleMessages} from '../../utils';
 
 /**
  * TextField tests following A2UI specification.
@@ -32,10 +32,10 @@ describe('TextField Component', () => {
   describe('Basic Rendering', () => {
     it('should render an input element', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Username' },
+        label: {literalString: 'Username'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -47,10 +47,10 @@ describe('TextField Component', () => {
 
     it('should render with wrapper div', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Email' },
+        label: {literalString: 'Email'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -62,11 +62,11 @@ describe('TextField Component', () => {
 
     it('should render with initial text value', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Name' },
-        text: { literalString: 'John Doe' },
+        label: {literalString: 'Name'},
+        text: {literalString: 'John Doe'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -78,10 +78,10 @@ describe('TextField Component', () => {
 
     it('should render placeholder text', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Search' },
+        label: {literalString: 'Search'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -95,7 +95,7 @@ describe('TextField Component', () => {
   describe('Label Rendering', () => {
     it('should render label (required field)', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Username' },
+        label: {literalString: 'Username'},
       });
 
       render(
@@ -109,10 +109,10 @@ describe('TextField Component', () => {
 
     it('should associate label with input via htmlFor', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Email Address' },
+        label: {literalString: 'Email Address'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -127,11 +127,11 @@ describe('TextField Component', () => {
   describe('Input Types (type)', () => {
     it('should render text input by default (shortText)', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Name' },
+        label: {literalString: 'Name'},
         type: 'shortText',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -143,11 +143,11 @@ describe('TextField Component', () => {
 
     it('should render number input for type=number', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Age' },
+        label: {literalString: 'Age'},
         type: 'number',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -159,11 +159,11 @@ describe('TextField Component', () => {
 
     it('should render date input for type=date', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Birth Date' },
+        label: {literalString: 'Birth Date'},
         type: 'date',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -175,11 +175,11 @@ describe('TextField Component', () => {
 
     it('should render textarea for type=longText', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Description' },
+        label: {literalString: 'Description'},
         type: 'longText',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
@@ -194,35 +194,35 @@ describe('TextField Component', () => {
   describe('User Interaction', () => {
     it('should update value on change', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Input' },
+        label: {literalString: 'Input'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
       );
 
       const input = container.querySelector('input') as HTMLInputElement;
-      fireEvent.change(input, { target: { value: 'New value' } });
+      fireEvent.change(input, {target: {value: 'New value'}});
 
       expect(input.value).toBe('New value');
     });
 
     it('should update textarea value on change', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Comments' },
+        label: {literalString: 'Comments'},
         type: 'longText',
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
       );
 
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      fireEvent.change(textarea, { target: { value: 'Long text content' } });
+      fireEvent.change(textarea, {target: {value: 'Long text content'}});
 
       expect(textarea.value).toBe('Long text content');
     });
@@ -231,10 +231,10 @@ describe('TextField Component', () => {
   describe('Theme Support', () => {
     it('should render within section container', () => {
       const messages = createSimpleMessages('tf-1', 'TextField', {
-        label: { literalString: 'Field' },
+        label: {literalString: 'Field'},
       });
 
-      const { container } = render(
+      const {container} = render(
         <TestWrapper>
           <TestRenderer messages={messages} />
         </TestWrapper>
